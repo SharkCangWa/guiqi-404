@@ -1,4 +1,4 @@
-/* 《404 号房间不存在》页面交互逻辑：按 body[data-page] 分发 */
+
 (function () {
   'use strict';
   var G = window.GJ;
@@ -13,7 +13,7 @@
   function note(t) { G.addNote(t); }
   function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
 
-  /* ============================== 序幕 ============================== */
+  
   handlers.entry = function () {
     var nameInput = $('#entry-name'), msg = $('#entry-msg');
     function showAfter() {
@@ -29,7 +29,7 @@
     nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#entry-go').click(); });
   };
 
-  /* ============================== 公开站点：只记录线索 ============================== */
+  
   handlers['hotel-index'] = function () { };
   handlers['hotel-rooms'] = function () { };
   handlers['hotel-reviews'] = function () { };
@@ -41,7 +41,7 @@
   handlers['hotel-drafts'] = function () {
     if (!S.flags.sawDraft) { flag('sawDraft'); note('官网草稿箱：photo_20141003.jpg 拍到了灭火器箱顶住防火门；老赵在 OA 巡检系统补拍过挪开箱子的检验卡。'); }
   };
-  /* ============================== 新手简报 / 测试单 / 工作台 ============================== */
+  
   function fillNames() {
     $$('[data-gj-name]').forEach(function (el) { el.textContent = S.name || '档案员'; });
   }
@@ -205,7 +205,7 @@
       var pwd = $('#priv-pwd').value; if (!pwd) { G.setMsg('#priv-msg', '请输入口令。', false); return; }
       G.decrypt(window.__ENC.priv, pwd).then(function (html) {
         $('#priv-body').innerHTML = html; G.show('#priv-body', true); G.show('#priv-gate', false);
-        if (!S.flags.privRead) { flag('privRead'); note('私密草稿（口令 403B）：给县消防大队的五条举报要点——未登记房间、占用疏散平台、无窗单出口、回风连通、以 403 静音房名义售卖。'); }
+        if (!S.flags.privRead) { flag('privRead'); note('私密草稿：给县消防大队的五条举报要点——未登记房间、占用疏散平台、无窗单出口、回风连通、以 403 静音房名义售卖。'); }
       }).catch(function () { G.setMsg('#priv-msg', '口令错误。', false); });
     }
     on('#priv-btn', 'click', unlock);
@@ -229,7 +229,7 @@
     on('#song-btn', 'click', open);
   };
 
-  /* ============================== 临雾搜 ============================== */
+  
   handlers['news-article'] = function () {
     $$('.n-fs-btn').forEach(function (b) {
       on(b, 'click', function () {
@@ -242,13 +242,13 @@
   };
 
   handlers['search-index'] = function () {
-    // 索引分级说明：
-    //   - hotel/unlisted/room-0404/（隐藏缓存页）与 practice（测试目录）不进入镜像检索索引；
-    //   - 关键线索页保留但按权重排序（签到表、团队页、OA 登录页不会霸榜宽泛词）；
-    //   - news/ 下的本地生活旧闻与 bbs 生活帖作为真实“杂音干扰项”混在结果里，纯正向、零密码数字、100% 可点开；
-    //   - 2 条真实外部网页只以明确标注“外部实时网页”的独立条目出现在 2026 搜索层，新窗口 noopener 打开。
+    
+    
+    
+    
+    
     var IDX = [
-      // —— 公开页面条目 ——
+      
       { t: '归栖旅馆官方网站 - 首页', u: 'hotel/', d: '临雾县云栖山南麓老牌旅馆官网缓存，二十三年来接待四方宾客。品牌沿革、客房与员工通道入口。', k: '归栖旅馆 旅馆 酒店 官网 宾馆 品牌沿革 2003 2008 联系方式', cat: 'page', w: 90, gu: 'www.guiqi-hotel.cn/index.html', date: '2026-10-04', src: '归栖旅馆官网' },
       { t: '客房介绍与房价 - 归栖旅馆', u: 'hotel/rooms/', d: '本店现有山景与内景客房共 39 间，四层走廊分布及在线选房。平面图上一处斜线留白格外扎眼。', k: '客房 房型 房价 39间 404 平面图 布草架 归栖旅馆', cat: 'page', w: 78, gu: 'www.guiqi-hotel.cn/rooms.html', date: '2026-10-04', src: '归栖旅馆官网' },
       { t: '住客点评 - 归栖旅馆', u: 'hotel/reviews/', d: '住客对旅馆山景、隔音和前台服务的评价摘录。有人深夜留言提醒“别住 403”。', k: '住客 点评 评价 403 旅馆 酒店', cat: 'page', w: 70, gu: 'www.guiqi-hotel.cn/reviews.html', date: '2026-10-04', src: '归栖旅馆官网' },
@@ -264,11 +264,11 @@
       { t: '归栖旅馆四层实测偏差（二）：那间不在图上的房', u: 'blog/p/4f-survey-02/', d: '袋形走道疏散门到安全出口实测 31.6 米，规范上限 22 米；新风回风连通未联动；交接本上的编号 403B。', k: '宋遥 测绘 疏散 31.6 22 9.6 403B 回风 新风 规范 消防', cat: 'page', w: 74, gu: 'blog.linwu.cn/sy_survey/post/20141001.htm', date: '2014-10-01', src: '宋遥 · 测绘笔记' },
       { t: '如果规范只写在纸上 - 宋遥 · 测绘笔记', u: 'blog/p/4f-survey-03/', d: '2014-10-03：门牌被黑漆抹平，布草架和灭火器箱挡住了防火门。先画门，再画墙。', k: '宋遥 门牌 布草架 灭火器 防火门 先画门再画墙 2014-10-03', cat: 'page', w: 70, gu: 'blog.linwu.cn/sy_survey/post/20141003.htm', date: '2014-10-03', src: '宋遥 · 测绘笔记' },
       { t: '员工服务支持系统 OA 登录 - 归栖旅馆', u: 'oa/login/', d: '归栖旅馆内部 PMS / OA 办公系统登录页（只读镜像）。员工请使用个人工号账号登录。', k: 'OA 登录 员工 系统 账号 密码 内网 林国栋 linguodong 房态 PMS', cat: 'page', w: 36, gu: 'oa.guiqi-hotel.cn/login.asp', date: '2014-09-01', src: '归栖旅馆 OA 镜像' },
-      // —— 论坛帖子条目 ——
+      
       { t: '归栖旅馆 403 是不是烧死过人？有知道内情的吗 - 临雾生活网', u: 'bbs/thread-1042/', d: '2016 年雾都茶馆热帖：有人回忆 2014 年十月旅馆火灾，也有人说根本没有 404，注销账号 SY_04 回帖。', k: '403 烧死人 火灾 404 论坛 讨论 SY_04 同学 布草架 归栖旅馆 2014', cat: 'page', w: 80, gu: 'bbs.linwu.cn/read.php?tid=1042', date: '2016-11-02', src: '临雾生活网 · 雾都茶馆' },
       { t: '2013 年在归栖订过“404 无窗房”的举手，说说到底有没有窗 - 临雾生活网', u: 'bbs/thread-1088/', d: '网友回忆 2013 年入住无窗房体验，前厅老员工回帖证实曾挂过“404”门牌、后来改叫内景静音房。', k: '404 无窗房 窗户 2013 前厅小推车 工号 入职 密码 归栖旅馆', cat: 'page', w: 62, gu: 'bbs.linwu.cn/read.php?tid=1088', date: '2021-04-18', src: '临雾生活网' },
       { t: '【更正】2014 年归栖那晚，03:47 那个 119 是我打的 - 临雾生活网', u: 'bbs/thread-1047/', d: '一位自称后厨 0903 的老厨师发帖更正当年报警记录。', k: '119 报警 03:47 后厨 0903 更正 厨师 电话 火灾 归栖', cat: 'page', w: 68, gu: 'bbs.linwu.cn/read.php?tid=1047', date: '2026-11-21', src: '临雾生活网' },
-      // —— 站内自建生活新闻干扰项（11 篇，cat=news，全部正向零密码） ——
+      
       { t: '临雾县首届柑橘采摘节开幕 周末迎来采摘高峰 - 临雾新闻网', u: 'news/citrus-festival/', d: '金秋十月，橘香满园。南岭乡果园基地里黄澄澄的蜜橘挂满枝头，市民游客提篮采摘，土特产展销台前排起了队。', k: '柑橘 采摘节 橘子 旅游 周末 水果 丰收 临雾 采摘 农家乐', cat: 'news', w: 24, gu: 'www.linwunews.local/2013/1019/citrus.htm', date: '2013-10-19', src: '临雾新闻网' },
       { t: '临雾县文化馆开展广场舞公益培训 丰富群众业余生活 - 临雾新闻网', u: 'news/square-dance/', d: '每到傍晚，文化广场便响起欢快的乐曲声。文化馆老师手把手教居民跳健身舞，动作分成基础组和进阶组。', k: '广场舞 舞蹈 培训 广场舞培训 文化 社区 活动 健身 娱乐 临雾 傍晚', cat: 'news', w: 24, gu: 'www.linwunews.local/2014/0521/dance.htm', date: '2014-05-21', src: '临雾新闻网' },
       { t: '寻味临雾：干豆角焖面、山菌汤与街角的手工葱油饼 - 临雾新闻网', u: 'news/local-food/', d: '临雾美食地图：干豆角焖面吸饱肉汁、山菌汤讲究一个“鲜”字，街角铁板上的手工葱油饼外酥里软。', k: '美食 小吃 临雾美食 焖面 干豆角 山菌汤 葱油饼 早餐 吃什么 本地菜', cat: 'news', w: 24, gu: 'www.linwunews.local/2014/0718/food.htm', date: '2014-07-18', src: '临雾新闻网 · 旅游美食' },
@@ -280,12 +280,12 @@
       { t: '云栖山盘山公路路灯全线亮灯 村民夜间出行更安心 - 临雾新闻网', u: 'news/mountain-lights/', d: '盘山公路照明改造工程完工，入夜后一盏盏暖黄色路灯沿山路亮起，村民夜间下山再也不用带手电筒。', k: '路灯 公路 民生 夜路 云栖山 照明 修路 出行 乡村', cat: 'news', w: 20, gu: 'www.linwunews.local/2014/0816/light.htm', date: '2014-08-16', src: '临雾新闻网' },
       { t: '县图书馆暑期新增藏书两千余册 延长开放时间受好评 - 临雾新闻网', u: 'news/library-books/', d: '暑假期间县图书馆新上架文学、历史和科普类图书两千余册，周末闭馆时间延长一小时，方便学生自习。', k: '图书馆 阅读 书籍 藏书 文化 暑假 自习 免费 借阅', cat: 'news', w: 20, gu: 'www.linwunews.local/2013/0713/lib.htm', date: '2013-07-13', src: '临雾新闻网' },
       { t: '返乡青年创办土蜂蜜合作社 带动乡亲们增收致富 - 临雾新闻网', u: 'news/honey-coop/', d: '云栖山北麓青梅村青年返乡养蜂，创办合作社统一蜂种与技术标准，把山里土蜂蜜销往省城。', k: '蜂蜜 土蜂蜜 合作社 创业 乡村 农民 增收 养殖 特产', cat: 'news', w: 20, gu: 'www.linwunews.local/2014/0624/honey.htm', date: '2014-06-24', src: '临雾新闻网' },
-      // —— 论坛邻里生活干扰帖（3 篇，cat=page） ——
+      
       { t: '求推荐县城好吃的早餐店，最好是有锅气的那种 - 临雾生活网', u: 'bbs/thread-0906/', d: '周末请外地朋友吃早饭，求推荐现做现卖的老店。楼下推荐了东街豆腐脑、北关干豆角焖面和老街葱油饼。', k: '早餐 早餐店 豆腐脑 油条 焖面 葱油饼 吃饭 小吃 县城 美食', cat: 'page', w: 22, gu: 'bbs.linwu.cn/read.php?tid=0906', date: '2013-09-06', src: '临雾生活网 · 邻里生活' },
       { t: '云栖山红叶这周红了没有？周末想带孩子去爬山 - 临雾生活网', u: 'bbs/thread-1012/', d: '秋天想带娃去云栖山看红叶，街坊建议在溪谷步道走走、套件薄外套，十月中旬颜色最漂亮。', k: '云栖山 红叶 爬山 周末 旅游 孩子 亲子 登山 秋天 风景', cat: 'page', w: 22, gu: 'bbs.linwu.cn/read.php?tid=1012', date: '2013-10-12', src: '临雾生活网 · 邻里生活' },
       { t: '闲置一台老式缝纫机，送给有需要的街坊 - 临雾生活网', u: 'bbs/thread-1035/', d: '家里腾出老式脚踏缝纫机免费自取，帖子下面有年轻裁缝学手借走，邻居还主动借了板车帮忙搬下楼。', k: '缝纫机 闲置 二手 赠送 邻居 街坊 生活 便民 老城', cat: 'page', w: 18, gu: 'bbs.linwu.cn/read.php?tid=1035', date: '2015-11-03', src: '临雾生活网 · 邻里生活' },
       { t: '秦松柏：小宋，老师今年退休了 - 临雾邮箱归档', u: 'mail/view-qin/', d: '一封连续十二年投递失败被退回的信件归档副本，收信地址 sy_survey@linwu.mail。', k: '秦松柏 老师 信 邮件 退信 退休 宋遥 邮箱', cat: 'page', w: 40, gu: 'mail.linwu.local/archive/qin-songbai.eml', date: '2026-10-04', src: '临雾邮箱镜像' },
-      // —— 真实外部网页干扰项（仅 2026 搜索层外部实时网页位，不进任何历史页源码） ——
+      
       { t: '社区消防安全知识常识 - 应急管理部', u: '', ext: 'https://www.mem.gov.cn/kp/shaq/201904/t20190401_366005.shtml', d: '【外部科普收录】火灾发生时的正确逃生方法：保持冷静、低姿前行、湿毛巾捂口鼻、不乘坐电梯、不贪恋财物。', k: '消防常识 消防 火灾 逃生 安全 科普 应急 自救 外部收录', cat: 'news', w: 6, gu: 'https://www.mem.gov.cn/kp/shaq/201904/t20190401_366005.shtml', date: '2019-04-01', src: '应急管理部官网', external: true },
       { t: '在山东武城，他们迈着幸福的舞步 - 国家体育总局', u: '', ext: 'http://www.sport.gov.cn/n20001280/n20001265/n20067706/c30109003/content.html', d: '【外部民生收录】千人广场舞与社区公益教学背后的邻里互助故事，舞步踏响寻常日子的热气腾腾。', k: '广场舞 舞蹈 体育 健身 社区 幸福 生活 邻里 活动 外部收录', cat: 'news', w: 6, gu: 'http://www.sport.gov.cn/n20001280/n20001265/n20067706/c30109003/content.html', date: '', src: '国家体育总局官网 · 外部实时网页', external: true }
     ];
@@ -451,7 +451,7 @@
     }
 
     on($('#search-form'), 'submit', function (e) { e.preventDefault(); doSearch(q.value, true); });
-    // 事件委托：热门词、相关搜索、空结果推荐词全部都能直接触发搜索
+    
     on(document, 'click', function (e) {
       var t = e.target;
       while (t && t !== document && !(t.classList && t.classList.contains('sq'))) t = t.parentNode;
@@ -479,7 +479,7 @@
       setTabs();
     });
   };
-  /* ============================== OA 登录 ============================== */
+  
   handlers['oa-login'] = function () {
     var next = '';
     try { next = G.safeNext(new URLSearchParams(location.search).get('next')); } catch (e) { }
@@ -496,7 +496,7 @@
     var p = $('#oa-pass'); if (p) p.addEventListener('keydown', function (e) { if (e.key === 'Enter') goLogin(); });
   };
 
-  /* ============================== 需要登录的 OA 页面 ============================== */
+  
   function oaPage(fn) { return function () { if (!G.requireOa()) return; fn(); }; }
 
   handlers['oa-index'] = oaPage(function () { });
@@ -541,7 +541,7 @@
   });
 
   handlers['oa-handover'] = oaPage(function () {
-    note('交接本：403B 打印显示 403（列宽截断）；备份 ZIP 口令=开业日期八位；CAM-403 慢 7 分钟、CAM-405 准；CH04 报停用仍在通道管理；消控口令在巡检检验卡；分机录音磁带按 10 分钟分卷。');
+    note('交接本：403B 打印显示 403（列宽截断）；备份 ZIP 按开业日期旧例；CAM-403 慢 7 分钟、CAM-405 准；CH04 报停用仍在通道管理；消控调阅与巡检检验卡有关；分机录音磁带按 10 分钟分卷。');
   });
 
   handlers['oa-patrol'] = oaPage(function () {
@@ -554,7 +554,7 @@
       G.show(box, true);
       if (!S.flags.movedBox) {
         flag('movedBox'); flag('gotCctvCode');
-        note('四层西防火门闭门器检验卡：记下了“联动维保临时测试码（四位）”与“闭门器弹簧失效，暂用灭火器箱顶门”。去消控监控页输入这组四位数字。');
+        note('四层西防火门闭门器检验卡：记下了“联动维保临时测试码（四位）”与“闭门器弹簧失效，暂用灭火器箱顶门”。该测试码与消控 NVR 临时调阅有关。');
       }
     }
     on('#patrol-btn', 'click', reveal);
@@ -586,7 +586,7 @@
     var CAM = window.__CAM || { times: [], f405: [], f403: [], ch04: [] };
   CAM.f405 = (CAM.f405 || []).map(assetUrl); CAM.f403 = (CAM.f403 || []).map(assetUrl); CAM.ch04 = (CAM.ch04 || []).map(assetUrl);
     if (!CAM.times.length) return;
-    var curIdx = 3; // 默认停在 03:47:05
+    var curIdx = 3; 
     function pad(n) { return ('0' + n).slice(-2); }
     function shift(t, min) {
       var p = t.split(':').map(Number), sec = p[0] * 3600 + p[1] * 60 + p[2] + min * 60;
@@ -669,7 +669,7 @@
         gr.dataset.built = '1';
       }
       G.show(gr, true);
-      if (!S.flags.got1004) { flag('got1004'); note('盲区（门缝特写）：门缝下纸角手写四位数字，“看图，别读屏”；门框侧沿淡铅笔痕 404。它就是 CH04 的恢复口令。'); }
+      if (!S.flags.got1004) { flag('got1004'); note('盲区（门缝特写）：门缝下纸角手写四位数字，“看图，别读屏”；门框侧沿淡铅笔痕 404。该数字与 CH04 恢复调阅有关。'); }
     });
     on('#ch-disabled', 'change', function () { G.show('#ch04-row', this.checked); });
     on('#ch04-btn', 'click', function () {
@@ -832,7 +832,7 @@
         }
       });
     });
-    // 质询 4：法条质询（2026 外部公开资料核对 · 补充核查）
+    
     function openLetter(pwd) {
       G.decrypt(window.__ENC.law44Letter, pwd).then(function (html) {
         $('#law44-letter').innerHTML = html; G.show('#law44-letter-box', true);
@@ -925,8 +925,8 @@
     }, 1500);
 
     var canvas = $('#evac-canvas'), ctx = canvas.getContext('2d');
-    // 四层平面：东西向双面走廊。西端走廊尽头是 404（房门朝东，在 403 与 405 之间）；
-    // 北侧自西向东 405–410，南侧自西向东 403–401、电梯厅，最东端为东侧楼梯间安全出口。
+    
+    
     var ROOMS_N = ['405', '406', '407', '408', '409', '410'];
     var ROOMS_S = ['403', '402', '401'];
     var EXIT = { x: 606, y: 190, w: 82, h: 82 };
@@ -945,28 +945,28 @@
       var W = canvas.width, H = canvas.height;
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = '#fbfaf5'; ctx.fillRect(0, 0, W, H);
-      // 东西向走廊
+      
       ctx.fillStyle = '#eef2f6'; ctx.fillRect(92, 124, 598, 60);
       ctx.strokeStyle = '#9fb0c4'; ctx.lineWidth = 2; ctx.strokeRect(92, 124, 598, 60);
-      // 北侧 405–410（自西向东）
+      
       ROOMS_N.forEach(function (n, i) { cell(n, 104 + i * 97, 36, 93, 80, '客房'); });
-      // 南侧 403 402 401 + 电梯厅（自西向东）
+      
       ROOMS_S.forEach(function (n, i) { cell(n, 104 + i * 97, 192, 93, 78, '客房'); });
       cell('电梯厅', 395, 192, 93, 78, '', { fill: '#f0f2f6', color: '#55677c', cn: true });
-      // 404：西端走廊尽头，门朝东
+      
       ctx.fillStyle = '#dfeaff'; ctx.strokeStyle = '#2f5fc4'; ctx.lineWidth = 3;
       ctx.fillRect(28, 76, 64, 96); ctx.strokeRect(28, 76, 64, 96);
       ctx.fillStyle = '#22364e'; ctx.font = 'bold 16px Consolas, monospace'; ctx.textAlign = 'center';
       ctx.fillText('404', 60, 116);
       ctx.font = '11px "Microsoft YaHei"'; ctx.fillStyle = '#2f5fc4'; ctx.fillText('无窗', 60, 136);
-      // 404 房门：房间东沿的蓝色门线
+      
       ctx.fillStyle = '#2f5fc4'; ctx.fillRect(90, 136, 5, 32);
-      // 西侧楼梯间（404 背后，烟气封堵）
+      
       ctx.fillStyle = '#9aa6b4'; ctx.fillRect(28, 28, 64, 40);
       ctx.fillStyle = '#fff'; ctx.font = 'bold 11px "Microsoft YaHei"'; ctx.textAlign = 'center';
       ctx.fillText('西侧楼梯间', 60, 45);
       ctx.font = '10px "Microsoft YaHei"'; ctx.fillText('（烟气封堵）', 60, 59);
-      // 起点提示（404 房门右沿蓝线 + 醒目起笔锚点）
+      
       ctx.fillStyle = '#2f5fc4'; ctx.font = 'bold 12px "Microsoft YaHei"'; ctx.textAlign = 'center';
       ctx.fillText('404 房门', 60, 214);
       ctx.font = '11px "Microsoft YaHei"';
@@ -978,11 +978,11 @@
       ctx.beginPath(); ctx.arc(95, 152, 4.5, 0, Math.PI * 2);
       ctx.fillStyle = '#2f5fc4'; ctx.fill();
       ctx.restore();
-      // 起火吊顶（404 门口上方）
+      
       ctx.fillStyle = 'rgba(200,60,40,.85)'; ctx.beginPath(); ctx.moveTo(108, 124); ctx.lineTo(150, 124); ctx.lineTo(129, 142); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#a12a1a'; ctx.font = '11px "Microsoft YaHei"'; ctx.textAlign = 'left';
       ctx.fillText('起火吊顶（404 门口）', 156, 139);
-      // 东侧楼梯间 · 安全出口
+      
       ctx.fillStyle = '#1f7a45'; ctx.fillRect(EXIT.x, EXIT.y, EXIT.w, EXIT.h);
       ctx.fillStyle = '#fff'; ctx.font = 'bold 13px "Microsoft YaHei"'; ctx.textAlign = 'center';
       ctx.fillText('东侧楼梯', EXIT.x + EXIT.w / 2, EXIT.y + 28); ctx.fillText('安全出口', EXIT.x + EXIT.w / 2, EXIT.y + 48);
@@ -1158,7 +1158,7 @@
     refresh();
   });
 
-  /* ============================== 共享档案与收尾记录 ============================== */
+  
   handlers['share-record'] = function () {
     if (!S.flags.sharePublished) { G.show('#sh-locked', true); G.show('#sh-live', false); return; }
     G.show('#sh-locked', false); G.show('#sh-live', true);

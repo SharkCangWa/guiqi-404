@@ -1,4 +1,4 @@
-/* 《404 号房间不存在》 全站样式 —— 每个“网站”有各自独立的视觉语言 */
+
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", "Google Sans", system-ui, sans-serif; line-height: 1.7; color: #222; background: #fff; }
@@ -35,7 +35,7 @@ table.data th { background: #f3f1ea; }
 .ev-tag { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 10px; background: #e8f0ff; color: #1a55a6; margin-right: 6px; }
 .ev-tag.done { background: #e3f5e8; color: #1b7a3e; }
 
-/* ============ 公共服务平台（入口） ============ */
+
 .site-entry { background: #eef1f5; font-size: 14px; }
 .entry-top { background: #1c3f73; color: #dbe6f5; padding: 8px 0; font-size: 13px; }
 .entry-top .wrap { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -56,7 +56,7 @@ table.data th { background: #f3f1ea; }
 .steps-list li { margin: 5px 0; }
 .badge { display: inline-block; min-width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 10px; background: #a11d1d; color: #fff; font-size: 12px; padding: 0 6px; }
 
-/* ============ 归栖旅馆官网 ============ */
+
 .site-hotel { background: #f4eee1; color: #3a3128; font-family: "Songti SC", "SimSun", Georgia, serif; }
 .hotel-topbar { background: #2b1d14; color: #cdbfa7; font-size: 12px; padding: 6px 0; letter-spacing: .5px; }
 .hotel-topbar .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -107,7 +107,7 @@ table.data th { background: #f3f1ea; }
 .timeline .tl::before { content: ""; position: absolute; left: -25px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: #b79a62; }
 .timeline .tl.missing { opacity: .45; font-style: italic; }
 
-/* ============ 博客 ============ */
+
 .site-blog { background: #fdfdfb; color: #2b2b2b; font-family: Georgia, "Songti SC", "SimSun", serif; }
 .blog-head { padding: 34px 0 12px; border-bottom: 1px solid #e4e4e0; }
 .blog-head h1 { margin: 0; font-size: 28px; font-weight: 400; letter-spacing: 1px; }
@@ -126,7 +126,7 @@ table.data th { background: #f3f1ea; }
 .post-meta { color: #999; font-size: 13px; margin-bottom: 18px; }
 .post-enc { background: #fafaf6; border: 1px solid #e2e2da; padding: 18px; margin: 18px 0; }
 
-/* ============ 论坛 ============ */
+
 .site-bbs { background: #eef3f8; font-size: 14px; }
 .bbs-head { background: #2a5b9a; color: #fff; padding: 12px 0; }
 .bbs-head .wrap { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -155,7 +155,7 @@ table.data th { background: #f3f1ea; }
 .bbs-foot { text-align: center; color: #8ba; font-size: 12px; padding: 16px 0 80px; }
 .attach-img { max-width: 340px; border: 1px solid #ccd; margin: 8px 0; }
 
-/* ============ 时光机 / 档案 ============ */
+
 .site-archive { background: #eef2f1; font-size: 14px; }
 .arch-head { background: #243b3a; color: #dcebe8; padding: 16px 0; }
 .arch-head .wrap { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -173,7 +173,7 @@ table.data th { background: #f3f1ea; }
 .snap-frame { border: 2px solid #7fa8a0; }
 .snap-bar { background: #dcebe8; padding: 8px 14px; font-size: 12px; color: #2c5a54; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-family: Consolas, monospace; }
 
-/* ============ 搜索 ============ */
+
 .site-search { background: #fff; font-size: 14px; }
 .search-head { padding: 30px 0 10px; border-bottom: 1px solid #eee; }
 .search-head .logo { font-size: 26px; font-weight: 700; color: #1a55a6; letter-spacing: 2px; }
@@ -187,7 +187,7 @@ table.data th { background: #f3f1ea; }
 .sr .d { color: #555; font-size: 13px; }
 .sr .sn { color: #777; font-size: 12px; margin-top: 2px; }
 
-/* ============ 邮箱 ============ */
+
 .site-mail { background: #f2f4f7; font-size: 14px; }
 .mail-head { background: #1f5fa8; color: #fff; padding: 12px 0; }
 .mail-head .wrap { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -206,7 +206,7 @@ table.data th { background: #f3f1ea; }
 .mail-read .content { font-size: 15px; line-height: 1.95; }
 .mail-read .content p { margin: 12px 0; }
 
-/* ============ OA 内网 ============ */
+
 .site-oa { background: #e8edf3; font-size: 13px; color: #2b3440; }
 .oa-top { background: #1d3a5c; color: #cfe0f5; padding: 0; height: 48px; display: flex; align-items: center; }
 .oa-top .wrap { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 10px; }
@@ -322,7 +322,7 @@ table.data th { background: #f3f1ea; }
 .map-choice:hover { background: #f1f6fd; }
 .map-choice.sel { border-color: #2f6b45; background: #e9f6ee; }
 
-/* ============ 共享档案 ============ */
+
 .site-share { background: #f7f8fa; font-size: 14px; }
 .share-head { background: #fff; border-bottom: 1px solid #e3e6ea; padding: 14px 0; }
 .share-head .wrap { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -338,7 +338,7 @@ table.data th { background: #f3f1ea; }
 .sheet .cursor { display: inline-block; font-size: 11px; color: #fff; padding: 0 5px; border-radius: 2px 8px 8px 2px; margin-left: 4px; vertical-align: 1px; }
 .share-foot { color: #7d8a99; font-size: 12px; padding: 18px 0 90px; text-align: center; }
 
-/* ============ 结局页 ============ */
+
 .site-end { background: #0c0d10; color: #d9d3c7; font-family: "Songti SC", "SimSun", Georgia, serif; line-height: 2; }
 .end-wrap { max-width: 720px; margin: 0 auto; padding: 46px 20px 110px; }
 .end-kicker { font-family: Consolas, monospace; color: #b08d57; font-size: 13px; letter-spacing: 3px; }
@@ -357,7 +357,7 @@ table.data th { background: #f3f1ea; }
 .site-end.cold .end-kicker { color: #4e607a; }
 .site-end.warm { background: #14110d; }
 
-/* ============ 根 404 ============ */
+
 .site-404 { background: #0d0f13; color: #cfd6e0; font-family: Consolas, "Microsoft YaHei", monospace; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
 .box-404 { max-width: 560px; width: 100%; }
 .code-404 { font-size: 84px; letter-spacing: 8px; color: #e8edf5; line-height: 1; margin: 0; font-weight: 700; }
@@ -367,7 +367,7 @@ table.data th { background: #f3f1ea; }
 .box-404 .path { background: #151a22; border: 1px solid #27303d; padding: 8px 12px; font-size: 12px; color: #7fd0a0; word-break: break-all; margin: 14px 0; }
 .box-404 a { color: #8fb8ff; }
 
-/* ============ 档案袋侧栏（全局小抄） ============ */
+
 #gj-fab { position: fixed; right: 14px; bottom: 14px; z-index: 9000; background: #1d2b3a; color: #f3e9d2; border: 1px solid #b08d57; border-radius: 22px; padding: 9px 15px; font-size: 13px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.28); font-family: "Microsoft YaHei", sans-serif; }
 #gj-fab:hover { background: #283b50; }
 #gj-fab .n { display: inline-block; background: #b02020; color: #fff; font-size: 11px; border-radius: 9px; padding: 0 6px; margin-left: 4px; }
@@ -435,7 +435,7 @@ table.data th { background: #f3f1ea; }
 .gj-sep { border: 0; border-top: 1px dashed #d8cfbb; margin: 14px 0; }
 .gj-tiny { font-size: 11px; color: #8c8574; line-height: 1.7; }
 @media print { #gj-fab, #gj-drawer, .gj-toast { display: none !important; } }
-/* ============ v4 新增：中枢工作台 / 测试单 / 外部资料卡 ============ */
+
 .hub-site-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 @media (max-width: 640px) { .hub-site-grid { grid-template-columns: 1fr; } }
 .hub-site { display: flex; flex-direction: column; gap: 5px; padding: 12px 14px; border: 1px solid #d5dde9; background: #f8fafd; border-radius: 7px; color: #1d3557; text-decoration: none; transition: border-color .15s, background .15s; }
@@ -455,12 +455,9 @@ table.data th { background: #f3f1ea; }
 
 .end-ext-box a { color: #e8c98b !important; }
 
-/* ======================================================================
-   本轮新增：年代感网页皮肤（2013/2014 企业老站、Discuz 论坛、Z-Blog 双栏博客、
-   地方新闻网、经典搜索引擎）与临雾搜干扰项样式 —— 追加于末尾以统一覆盖
-   ====================================================================== */
 
-/* ---------- 1. 归栖旅馆老企业官网（2003 建站多年未大改，2026 缓存） ---------- */
+
+
 .site-hotel { font-family: "SimSun", "Songti SC", serif; font-size: 13.5px; }
 .site-hotel .wrap { max-width: 1000px; }
 .hotel-head { background: #fbf7ec; padding: 0; border-bottom: none; }
@@ -535,7 +532,7 @@ table.data th { background: #f3f1ea; }
   .hotel-head-r { display: none; }
 }
 
-/* ---------- 2. 论坛 Discuz 风（含老陈正文窄列 bug 修复、楼层号） ---------- */
+
 .bbs-dz { border: 1px solid #b8cde4; background: #fff; }
 .bbs-dz th { background: linear-gradient(#f4f8fd, #dbe8f7); color: #254f7e; font-size: 13px; font-weight: bold; padding: 8px 10px; border-bottom: 1px solid #b8cde4; }
 .bbs-dz td { border-bottom: 1px solid #e6eef7; padding: 8px 10px; font-size: 13px; }
@@ -584,7 +581,7 @@ table.data th { background: #f3f1ea; }
   #chen-body.chen-decrypted { padding: 12px 12px; font-size: 14px; }
 }
 
-/* ---------- 3. 宋遥 2014 独立博客（Z-Blog 风格左文右栏） ---------- */
+
 .site-blog { background: #f2f1ec; font-family: "SimSun", "Songti SC", serif; color: #333; }
 .blog-wrap { max-width: 940px; margin: 0 auto; padding: 0 16px; }
 .blog-topline { background: #e8e6df; border-bottom: 1px solid #d6d3c8; font-size: 12px; color: #666; }
@@ -657,7 +654,7 @@ table.data th { background: #f3f1ea; }
   .site-blog .blog-head h1 { font-size: 22px; }
 }
 
-/* ---------- 4. 临雾新闻网旧闻页（2013/2014 地方门户旧稿风） ---------- */
+
 .site-news { background: #f4f4f2; font-family: "SimSun", "Songti SC", serif; color: #333; font-size: 14px; }
 .site-news .wrap { max-width: 980px; }
 .n-archbar { background: #e9edf2; border-bottom: 1px solid #cdd5e0; font-size: 12px; color: #4b5a6a; }
@@ -714,7 +711,7 @@ table.data th { background: #f3f1ea; }
   .n-nav a { padding: 7px 10px; font-size: 12px; border-right: none; }
 }
 
-/* ---------- 5. 临雾搜经典搜索页与干扰项样式 ---------- */
+
 .site-search { font-family: "SimSun", "Microsoft YaHei", sans-serif; background: #fff; }
 .search-head { background: #fff; border-bottom: 2px solid #1a55a6; padding: 12px 0 10px; }
 .search-head-in { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -768,7 +765,7 @@ table.data th { background: #f3f1ea; }
   .sch-tab { padding: 8px 16px; }
 }
 
-/* ---------- 6. OA 树状菜单与状态栏点染 ---------- */
+
 .oa-side .grp::before { content: "▸ "; font-size: 10px; color: #9fc2e8; }
 .oa-side a::before { content: "· "; color: #8fb6e8; margin-right: 2px; }
 .oa-side a.on::before { color: #fff; }

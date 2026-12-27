@@ -1,11 +1,11 @@
-/* 《404 号房间不存在》公共脚本：状态、加密校验、档案袋侧栏。密码只存 SHA-256，明文不入库。 */
+
 (function () {
   'use strict';
   var ORIG_SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
   var HASHES = {"oa":"3b0c3e120088a9a090bb0c56148bcb66e65470ae6b9449725d10f708ba73277d","zip":"02374ff4a374b3d447ed63813d6422009c5b21b9d5f52b3420bc02606c310d1e","cctv":"bcddf07cbefb6d79e144759392edeb28519a4fc2acb48bcaa8b35f721e4e955d","ch04":"75992a5ac67ff644d3063976c2effd10bdd93fcc109798e3d5c1acf2e530d01a","override":"b5101e9edc56bdf6e018ea268528f0dfc50f703931ef9e0383637c0804aa78ad","private":"c959a96ae496c82d23e88b7b8ac36f6d08c20af1b30c766577781f4f0fd012f4","card":"1196493c7c92693ee82379316d71e84b35db22cb862ae640cdc1755f9144f9c8","tut28":"59e19706d51d39f66711c2653cd7eb1291c94d9b55eb14bda74ce4dc636d015a","law44":"71ee45a3c0db9a9865f7313dd3372cf60dca6479d46261f3542eb9346e4a04d6","chen28":"59e19706d51d39f66711c2653cd7eb1291c94d9b55eb14bda74ce4dc636d015a"};
   var KEY = 'guiqi404_state_v1';
 
-  // 站点根目录：core.js 位于 <root>/assets/js/core.js
+  
   var scripts = document.getElementsByTagName('script');
   var ROOT = '';
   for (var i = 0; i < scripts.length; i++) {
@@ -60,7 +60,7 @@
   }
   function hasEvidence(id) { return S.evidence.indexOf(id) >= 0; }
 
-  // ---------- 密码 ----------
+  
   function norm(v) {
     return String(v == null ? '' : v).trim().toLowerCase()
       .replace(/[\s，。、,.!！?？;；:：'"“”‘’()（）\-_]/g, '');
@@ -71,21 +71,21 @@
         return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
       });
     }
-    // 非安全上下文极简兜底（不应发生）
-    return Promise.reject(new Error('当前页面不是安全上下文，无法校验密码，请通过 http(s) 访问。'));
+    
+    return Promise.reject(new Error('系统暂不可用，请刷新后重试。'));
   }
   function checkPwd(input, key) {
     return sha256hex(norm(input)).then(function (h) { return h === HASHES[key]; }).catch(function () { return false; });
   }
 
-  // ---------- AES-GCM 解密（密文由构建脚本用 PBKDF2-SHA256 100000 轮派生） ----------
+  
   function b64ToBuf(b64) {
     var bin = atob(b64), len = bin.length, u = new Uint8Array(len);
     for (var i = 0; i < len; i++) u[i] = bin.charCodeAt(i);
     return u;
   }
   function decrypt(enc, password) {
-    if (!window.crypto || !window.crypto.subtle) return Promise.reject(new Error('当前环境不支持加密解密，请使用 http(s) 访问。'));
+    if (!window.crypto || !window.crypto.subtle) return Promise.reject(new Error('当前无法打开，请刷新后重试。'));
     var salt = b64ToBuf(enc.s), iv = b64ToBuf(enc.i), ct = b64ToBuf(enc.c);
     return crypto.subtle.importKey('raw', new TextEncoder().encode(norm(password)), 'PBKDF2', false, ['deriveKey'])
       .then(function (base) {
@@ -95,7 +95,7 @@
       .then(function (buf) { return new TextDecoder().decode(buf); });
   }
 
-  // ---------- 小提示条 ----------
+  
   var toastTimer = null;
   function toast(t) {
     var el = document.getElementById('gj-toast');
@@ -105,7 +105,7 @@
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
   }
 
-  // ---------- 档案袋侧栏 ----------
+  
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var helperBuilt = false, curTab = 'ev';
 
@@ -216,7 +216,7 @@
     });
   }
 
-  // ---------- 阶段任务板（只记录核查方向与进度） ----------
+  
   function computeFlow() {
     var f = S.flags || {}, seen = S.seen || {};
     function sv() { for (var i = 0; i < arguments.length; i++) if (seen[arguments[i]]) return true; return false; }
@@ -408,7 +408,7 @@
       if (!firstFlow) toast('归档进度已更新：第 ' + (flow.idx + 1) + ' / ' + flow.total + ' 阶段 · ' + flow.stage.short);
     }
 
-    // 证据
+    
     var ev = '';
     for (var j = 0; j < EVIDENCE.length; j++) {
       var e = EVIDENCE[j], got = hasEvidence(e.id);
@@ -418,13 +418,13 @@
     ev += '<div class="gj-tiny">证据用于最后的只读归档，也是核对旧聊天时的依据。</div>';
     document.getElementById('gj-pane-ev').innerHTML = ev;
 
-    // 线索
+    
     var nt = '';
     for (var k = S.notes.length - 1; k >= 0; k--) nt += '<div class="gj-note">' + esc(S.notes[k]) + '</div>';
     if (nt) nt = '<div class="gj-tiny" style="margin-bottom:6px">自动记录了 ' + S.notes.length + ' 条线索，最新的在最上面。</div>' + nt;
     document.getElementById('gj-pane-notes').innerHTML = nt || '<div class="gj-tiny">还没有线索。读到可疑的地方时，会自动记在这里。</div>';
 
-    // 进度：阶段任务板
+    
     var pr = flowHTML('drawer') +
       '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">' +
       '<a class="gj-btn" style="text-decoration:none" href="' + ROOT + 'desk/">档案员工作台</a>' +
@@ -455,7 +455,7 @@
     });
   });
 
-  // ---------- 页面小工具 ----------
+  
   function qs(sel, root) { return (root || document).querySelector(sel); }
   function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function on(sel, ev, fn) { var el = typeof sel === 'string' ? qs(sel) : sel; if (el) el.addEventListener(ev, fn); return el; }
