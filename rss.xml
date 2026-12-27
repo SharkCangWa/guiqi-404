@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>宋遥 · 测绘笔记</title>
+  <link>https://sharkcangwa.github.io/guiqi-404/blog/</link>
+  <atom:link href="https://sharkcangwa.github.io/guiqi-404/rss.xml" rel="self" type="application/rss+xml"/>
+  <description>建筑测绘师的个人主页 ｜ 画图先画门，再画墙。</description>
+  <language>zh-cn</language>
+  <copyright>Copyright © 2012–2014 宋遥</copyright>
+  <lastBuildDate>Sat, 04 Oct 2014 00:10:00 +0800</lastBuildDate>
+  <generator>Z-Blog 2.1（静态镜像）</generator>
+  <ttl>120</ttl>
+  <item>
+    <title>如果规范只写在纸上</title>
+    <link>https://sharkcangwa.github.io/guiqi-404/blog/p/4f-survey-03/</link>
+    <guid isPermaLink="true">https://sharkcangwa.github.io/guiqi-404/blog/p/4f-survey-03/</guid>
+    <description>今天他们把门牌摘了。有人觉得，把门牌摘掉，那间房就不存在了。</description>
+    <category>生活手记</category>
+    <pubDate>Fri, 03 Oct 2014 21:40:00 +0800</pubDate>
+  </item>
+  <item>
+    <title>归栖旅馆四层实测偏差（二）：那间不在图上的房</title>
+    <link>https://sharkcangwa.github.io/guiqi-404/blog/p/4f-survey-02/</link>
+    <guid isPermaLink="true">https://sharkcangwa.github.io/guiqi-404/blog/p/4f-survey-02/</guid>
+    <description>四层西端疏散平台被占掉之后，从 403 门口到最近的安全出口实测 31.6 米，规范上限只有 22 米。</description>
+    <category>测绘笔记</category>
+    <pubDate>Wed, 01 Oct 2014 22:15:00 +0800</pubDate>
+  </item>
+  <item>
+    <title>归栖旅馆四层实测偏差（一）：图纸上只有一面墙</title>
+    <link>https://sharkcangwa.github.io/guiqi-404/blog/p/4f-survey-01/</link>
+    <guid isPermaLink="true">https://sharkcangwa.github.io/guiqi-404/blog/p/4f-survey-01/</guid>
+    <description>受保险公司委托，来云栖山脚下的归栖旅馆做四层局部测绘。一扇不在任何一张备案图纸上的门，和它后面 18.6 平方米。</description>
+    <category>测绘笔记</category>
+    <pubDate>Tue, 30 Sep 2014 20:05:00 +0800</pubDate>
+  </item>
+</channel>
+</rss>

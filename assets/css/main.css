@@ -477,6 +477,9 @@ table.data th { background: #f3f1ea; }
 .hotel-flinks { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.12); }
 .hotel-flinks a { margin-left: 14px; }
 .hotel-flinks b { margin-right: 4px; }
+.hotel-svc { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.hotel-svc a { margin-left: 14px; }
+.hotel-svc b { margin-right: 4px; }
 .hotel-mq-wrap { display: flex; align-items: center; gap: 10px; overflow: hidden; }
 .hotel-mq-tag { background: #b3261e; color: #fff; padding: 1px 8px; font-size: 12px; white-space: nowrap; flex: none; }
 .hotel-mq-clip { flex: 1; overflow: hidden; white-space: nowrap; min-width: 0; }

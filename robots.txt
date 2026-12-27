@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Sitemap: https://sharkcangwa.github.io/guiqi-404/sitemap.xml
 # 仅收录公开页面；以下目录为内部整理与个人草稿，请勿抓取。
 # 有些门，搜索引擎不必那么快找到。
 Disallow: /guiqi-404/hotel/_drafts/
