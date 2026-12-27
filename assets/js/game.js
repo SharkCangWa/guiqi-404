@@ -49,7 +49,7 @@
     fillNames(); flag('briefRead');
     on('#brief-skip', 'click', function () {
       flag('tutorialSkipped'); flag('workorderUnlocked');
-      location.href = G.ROOT + 'desk/workorder/';
+      location.replace(G.ROOT + 'desk/workorder/');
     });
   };
   handlers['desk-tutorial'] = function () {
@@ -73,10 +73,10 @@
     }
     on('#tut-ext-btn', 'click', function () {
       var v = ($('#tut-ext-input').value || '').trim();
-      if (!v) { G.setMsg('#tut-ext-msg', '请输入两位阿拉伯数字。', false); return; }
+      if (!v) { G.setMsg('#tut-ext-msg', '请输入条文序号。', false); return; }
       G.checkPwd(v, 'tut28').then(function (ok) {
-        if (ok) { flag('tutExt'); G.setMsg('#tut-ext-msg', '✓ 核对无误：《消防法》第二十八条。第 5 步已打勾！', true); refresh(); }
-        else G.setMsg('#tut-ext-msg', '不对哦。提示：条文原句是“第二十八条”，填阿拉伯数字即可（也可展开上方离线摘录核对）。', false);
+        if (ok) { flag('tutExt'); G.setMsg('#tut-ext-msg', '✓ 核对无误。第 5 步已打勾。', true); refresh(); }
+        else G.setMsg('#tut-ext-msg', '填写有误。', false);
       });
     });
     $('#tut-ext-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#tut-ext-btn').click(); });
@@ -87,10 +87,10 @@
         return;
       }
       flag('tutorialDone'); flag('workorderUnlocked');
-      location.href = G.ROOT + 'desk/workorder/';
+      location.replace(G.ROOT + 'desk/workorder/');
     });
     on('#tut-skip', 'click', function () {
-      flag('tutorialSkipped'); flag('workorderUnlocked'); location.href = G.ROOT + 'desk/workorder/';
+      flag('tutorialSkipped'); flag('workorderUnlocked'); location.replace(G.ROOT + 'desk/workorder/');
     });
     on('#tut-reset', 'click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); G.toast('按 1→5 顺序或任意顺序完成均可；第2、3步都在公告页源码与地址栏里完成。'); });
     refresh();
@@ -104,8 +104,8 @@
     var badges = [
       ['核心证据：' + S.evidence.length + ' / 6', S.evidence.length >= 6],
       ['质询进度：' + [S.flags.chat1, S.flags.chat2, S.flags.chat3].filter(Boolean).length + ' / 3', !!(S.flags.chat1 && S.flags.chat2 && S.flags.chat3)],
-      ['法条质询支线：' + (S.flags.law44Done ? '已达成' : '未达成'), !!S.flags.law44Done],
-      ['老陈更正支线：' + (S.flags.chenThreadDone ? '已解锁' : '未解锁'), !!S.flags.chenThreadDone]
+      ['法条质询（补充核查）：' + (S.flags.law44Done ? '已完成' : '未完成'), !!S.flags.law44Done],
+      ['老陈更正帖（补充核查）：' + (S.flags.chenThreadDone ? '已查看' : '未查看'), !!S.flags.chenThreadDone]
     ];
     if (st) st.innerHTML = badges.map(function (b) {
       return '<span style="font-size:12px;padding:4px 10px;border-radius:14px;background:' + (b[1] ? '#e6f4ea;color:#1e6b3a' : '#eef1f6;color:#4d5b70') + '">' + G.esc(b[0]) + '</span>';
@@ -115,13 +115,13 @@
     var pg = $('#hub-progress');
     if (pg) {
       var flow = G.getFlow ? G.getFlow() : null;
-      var html = '<div class="small" style="margin-bottom:8px"><b>6 件核心证据</b>（终章锁定归档与质询的底牌，顺序自由）：</div>';
+      var html = '<div class="small" style="margin-bottom:8px"><b>6 件核心证据</b>（用于最后的只读归档与旧聊天核对，顺序自由）：</div>';
       G.EVIDENCE.forEach(function (e) {
         var has = G.hasEvidence(e.id);
         html += '<div style="font-size:12px;padding:5px 0;border-bottom:1px dashed #e6ebf2;color:' + (has ? '#1e6b3a' : '#8a94a3') + '">' + (has ? '✅ ' : '⬜ ') + G.esc(e.name) + '</div>';
       });
       if (flow && flow.showBranches) {
-        html += '<div class="small" style="margin:12px 0 4px"><b>支线</b>（选做，不影响主线通关）</div>';
+        html += '<div class="small" style="margin:12px 0 4px"><b>补充核查</b>（可选，不影响主流程）</div>';
         flow.branches.forEach(function (b) {
           html += '<div style="font-size:12px;padding:4px 0;color:' + (b.done ? '#1e6b3a' : '#6b7788') + '">' + (b.done ? '✅ ' : '○ ') + G.esc(b.label) + '</div>';
         });
@@ -132,7 +132,7 @@
     if (tb) {
       if (S.flags.tutorialDone) tb.innerHTML = '<p class="small" style="color:#1e6b3a;margin:0">✓ 已完成全部 5 项测试归档。</p>';
       else if (S.flags.tutorialSkipped) tb.innerHTML = '<p class="small muted" style="margin:0">已跳过测试直接开始正式工单。想练手随时可去补做。</p>';
-      else tb.innerHTML = '<p class="small muted" style="margin:0">尚未完成测试（可跳过不影响剧情）。</p>';
+      else tb.innerHTML = '<p class="small muted" style="margin:0">尚未完成测试（可跳过，不影响正式工单）。</p>';
     }
   };
   handlers['prac-notice'] = function () {
@@ -153,25 +153,25 @@
   handlers['bbs-t1042'] = function () { note('论坛：5 楼 SY_04（宋遥的高中同学代管账号）说“前台单印 403，房卡 C404，别把她的房间记错”；有人提到旅馆《内部情况说明》“缺了第 9–11 页”。'); };
   handlers['bbs-t1088'] = function () { note('论坛：2013 年 404 无窗房还在正常售卖，¥168/晚，墙上有手绘假窗，独立新风。5 楼前员工补充：林国栋工号 0414，2008 年入职。'); };
   handlers['bbs-t1047'] = function () {
-    note('论坛 2026 新帖：后厨老陈（陈福生，工号 0903）发帖更正，称 03:47 那个 119 是他打的，正文被密码锁住（问消防法“不得占用堵塞疏散通道”是第几条）。');
+    note('论坛 2026 新帖：后厨老陈（陈福生，工号 0903）发帖更正，称 03:47 那个 119 是他打的，正文设有密码（问题出自《消防法》）。');
     function unlock(pwd) {
       G.decrypt(window.__ENC.chen, pwd).then(function (html) {
-        $('#chen-body').innerHTML = '<div class="chen-dec-hd">楼主加密正文 · 已解锁</div>' + html; G.show('#chen-body', true); G.show('#chen-gate', false);
-        G.setMsg('#chen-msg', '🔓 已解开楼主密码锁。', true);
+        $('#chen-body').innerHTML = '<div class="chen-dec-hd">楼主加密正文</div>' + html; G.show('#chen-body', true); G.show('#chen-gate', false);
+        G.setMsg('#chen-msg', '已查看正文。', true);
         if (!S.flags.chenThreadDone) {
           flag('chenThreadDone');
           note('老陈陈福生更正证词：2014-10-04 03:47:10 的 119 是他在后巷用自己按键手机拨打的，当时喊的是“四楼西头有人”；郑世昌事后逼他把口径改成“一层配电箱轻微冒烟”。郑世昌 2025-11 病逝，老陈 2026-11-21 发文公开更正。');
         }
-        G.toast('已解锁老陈的隐藏正文');
-      }).catch(function () { G.setMsg('#chen-msg', '密码不对。再查一下《消防法》第二十八条。', false); });
+        G.toast('已查看本帖正文');
+      }).catch(function () { G.setMsg('#chen-msg', '密码错误。', false); });
     }
     on('#chen-btn', 'click', function () {
       var v = ($('#chen-pwd').value || '').trim();
-      if (!v) return;
-      G.checkPwd(v, 'chen28').then(function (ok) { if (ok) unlock(v); else G.setMsg('#chen-msg', '密码不对。“不得占用、堵塞、封闭疏散通道”在《消防法》第二十八条（两位数字）。', false); });
+      if (!v) { G.setMsg('#chen-msg', '请输入密码。', false); return; }
+      G.checkPwd(v, 'chen28').then(function (ok) { if (ok) unlock(v); else G.setMsg('#chen-msg', '密码错误。', false); });
     });
     $('#chen-pwd').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#chen-btn').click(); });
-    if (S.flags.chenThreadDone) { $('#chen-pwd').placeholder = '已解开过，重输密码再看'; G.setMsg('#chen-msg', '你已经解开过这篇帖子了。', true); }
+    if (S.flags.chenThreadDone) { $('#chen-pwd').placeholder = '请输入密码'; G.setMsg('#chen-msg', '已查看过本帖正文，如需再看请重新输入密码。', true); }
   };
   handlers['blog-index'] = function () {
     var q = new URLSearchParams(location.search);
@@ -202,11 +202,11 @@
   handlers['blog-sketch'] = function () { note('宋遥手绘草图：404 在 403 与 405 之间、四层西走廊最尽头；门朝东；403 到东侧安全出口 31.6 米。'); };
   handlers['blog-private'] = function () {
     function unlock() {
-      var pwd = $('#priv-pwd').value; if (!pwd) return;
+      var pwd = $('#priv-pwd').value; if (!pwd) { G.setMsg('#priv-msg', '请输入口令。', false); return; }
       G.decrypt(window.__ENC.priv, pwd).then(function (html) {
         $('#priv-body').innerHTML = html; G.show('#priv-body', true); G.show('#priv-gate', false);
         if (!S.flags.privRead) { flag('privRead'); note('私密草稿（口令 403B）：给县消防大队的五条举报要点——未登记房间、占用疏散平台、无窗单出口、回风连通、以 403 静音房名义售卖。'); }
-      }).catch(function () { G.setMsg('#priv-msg', '口令不对。提示：那个旧房型的系统编号，三个字符。', false); });
+      }).catch(function () { G.setMsg('#priv-msg', '口令错误。', false); });
     }
     on('#priv-btn', 'click', unlock);
     var inp = $('#priv-pwd'); if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
@@ -243,12 +243,12 @@
 
   handlers['search-index'] = function () {
     // 索引分级说明：
-    //   - hotel/unlisted/room-0404/（隐藏缓存页）与 practice（练习沙盒）不进公网搜索索引，保住改地址栏的成就感；
-    //   - 主线线索页保留但按权重排序（签到表、团队页、OA 登录页不会霸榜宽泛词）；
+    //   - hotel/unlisted/room-0404/（隐藏缓存页）与 practice（测试目录）不进入镜像检索索引；
+    //   - 关键线索页保留但按权重排序（签到表、团队页、OA 登录页不会霸榜宽泛词）；
     //   - news/ 下的本地生活旧闻与 bbs 生活帖作为真实“杂音干扰项”混在结果里，纯正向、零密码数字、100% 可点开；
     //   - 2 条真实外部网页只以明确标注“外部实时网页”的独立条目出现在 2026 搜索层，新窗口 noopener 打开。
     var IDX = [
-      // —— 主线与支线公开页面 ——
+      // —— 公开页面条目 ——
       { t: '归栖旅馆官方网站 - 首页', u: 'hotel/', d: '临雾县云栖山南麓老牌旅馆官网缓存，二十三年来接待四方宾客。品牌沿革、客房与员工通道入口。', k: '归栖旅馆 旅馆 酒店 官网 宾馆 品牌沿革 2003 2008 联系方式', cat: 'page', w: 90, gu: 'www.guiqi-hotel.cn/index.html', date: '2026-10-04', src: '归栖旅馆官网' },
       { t: '客房介绍与房价 - 归栖旅馆', u: 'hotel/rooms/', d: '本店现有山景与内景客房共 39 间，四层走廊分布及在线选房。平面图上一处斜线留白格外扎眼。', k: '客房 房型 房价 39间 404 平面图 布草架 归栖旅馆', cat: 'page', w: 78, gu: 'www.guiqi-hotel.cn/rooms.html', date: '2026-10-04', src: '归栖旅馆官网' },
       { t: '住客点评 - 归栖旅馆', u: 'hotel/reviews/', d: '住客对旅馆山景、隔音和前台服务的评价摘录。有人深夜留言提醒“别住 403”。', k: '住客 点评 评价 403 旅馆 酒店', cat: 'page', w: 70, gu: 'www.guiqi-hotel.cn/reviews.html', date: '2026-10-04', src: '归栖旅馆官网' },
@@ -264,10 +264,10 @@
       { t: '归栖旅馆四层实测偏差（二）：那间不在图上的房', u: 'blog/p/4f-survey-02/', d: '袋形走道疏散门到安全出口实测 31.6 米，规范上限 22 米；新风回风连通未联动；交接本上的编号 403B。', k: '宋遥 测绘 疏散 31.6 22 9.6 403B 回风 新风 规范 消防', cat: 'page', w: 74, gu: 'blog.linwu.cn/sy_survey/post/20141001.htm', date: '2014-10-01', src: '宋遥 · 测绘笔记' },
       { t: '如果规范只写在纸上 - 宋遥 · 测绘笔记', u: 'blog/p/4f-survey-03/', d: '2014-10-03：门牌被黑漆抹平，布草架和灭火器箱挡住了防火门。先画门，再画墙。', k: '宋遥 门牌 布草架 灭火器 防火门 先画门再画墙 2014-10-03', cat: 'page', w: 70, gu: 'blog.linwu.cn/sy_survey/post/20141003.htm', date: '2014-10-03', src: '宋遥 · 测绘笔记' },
       { t: '员工服务支持系统 OA 登录 - 归栖旅馆', u: 'oa/login/', d: '归栖旅馆内部 PMS / OA 办公系统登录页（只读镜像）。员工请使用个人工号账号登录。', k: 'OA 登录 员工 系统 账号 密码 内网 林国栋 linguodong 房态 PMS', cat: 'page', w: 36, gu: 'oa.guiqi-hotel.cn/login.asp', date: '2014-09-01', src: '归栖旅馆 OA 镜像' },
-      // —— 论坛主线帖 ——
+      // —— 论坛帖子条目 ——
       { t: '归栖旅馆 403 是不是烧死过人？有知道内情的吗 - 临雾生活网', u: 'bbs/thread-1042/', d: '2016 年雾都茶馆热帖：有人回忆 2014 年十月旅馆火灾，也有人说根本没有 404，注销账号 SY_04 回帖。', k: '403 烧死人 火灾 404 论坛 讨论 SY_04 同学 布草架 归栖旅馆 2014', cat: 'page', w: 80, gu: 'bbs.linwu.cn/read.php?tid=1042', date: '2016-11-02', src: '临雾生活网 · 雾都茶馆' },
       { t: '2013 年在归栖订过“404 无窗房”的举手，说说到底有没有窗 - 临雾生活网', u: 'bbs/thread-1088/', d: '网友回忆 2013 年入住无窗房体验，前厅老员工回帖证实曾挂过“404”门牌、后来改叫内景静音房。', k: '404 无窗房 窗户 2013 前厅小推车 工号 入职 密码 归栖旅馆', cat: 'page', w: 62, gu: 'bbs.linwu.cn/read.php?tid=1088', date: '2021-04-18', src: '临雾生活网' },
-      { t: '【更正】2014 年归栖那晚，03:47 那个 119 是我打的 - 临雾生活网', u: 'bbs/thread-1047/', d: '一位自称后厨 0903 的老厨师发帖更正当年报警记录，正文经加密处理，需要凭密码解锁。', k: '119 报警 03:47 后厨 0903 更正 厨师 电话 火灾 归栖', cat: 'page', w: 68, gu: 'bbs.linwu.cn/read.php?tid=1047', date: '2026-11-21', src: '临雾生活网' },
+      { t: '【更正】2014 年归栖那晚，03:47 那个 119 是我打的 - 临雾生活网', u: 'bbs/thread-1047/', d: '一位自称后厨 0903 的老厨师发帖更正当年报警记录。', k: '119 报警 03:47 后厨 0903 更正 厨师 电话 火灾 归栖', cat: 'page', w: 68, gu: 'bbs.linwu.cn/read.php?tid=1047', date: '2026-11-21', src: '临雾生活网' },
       // —— 站内自建生活新闻干扰项（11 篇，cat=news，全部正向零密码） ——
       { t: '临雾县首届柑橘采摘节开幕 周末迎来采摘高峰 - 临雾新闻网', u: 'news/citrus-festival/', d: '金秋十月，橘香满园。南岭乡果园基地里黄澄澄的蜜橘挂满枝头，市民游客提篮采摘，土特产展销台前排起了队。', k: '柑橘 采摘节 橘子 旅游 周末 水果 丰收 临雾 采摘 农家乐', cat: 'news', w: 24, gu: 'www.linwunews.local/2013/1019/citrus.htm', date: '2013-10-19', src: '临雾新闻网' },
       { t: '临雾县文化馆开展广场舞公益培训 丰富群众业余生活 - 临雾新闻网', u: 'news/square-dance/', d: '每到傍晚，文化广场便响起欢快的乐曲声。文化馆老师手把手教居民跳健身舞，动作分成基础组和进阶组。', k: '广场舞 舞蹈 培训 广场舞培训 文化 社区 活动 健身 娱乐 临雾 傍晚', cat: 'news', w: 24, gu: 'www.linwunews.local/2014/0521/dance.htm', date: '2014-05-21', src: '临雾新闻网' },
@@ -364,7 +364,7 @@
         '<a class="t" href="' + G.esc(url) + '"' + attrs + '>' + (it.cat === 'news' ? '<span class="sr-tag-news">新闻</span>' : '') + hl(it.t, term) + '</a>' +
         '<div class="d">' + hl(it.d, term) + '</div>' +
         '<div class="u">' + G.esc(it.gu) + (it.external ? ' <span class="sr-ext-pill">外部实时网页 ↗</span>' : '') + '</div>' +
-        '<div class="sn">' + (it.date ? G.esc(it.date) + ' · ' : '') + G.esc(it.src) + (it.external ? ' · 打不开不影响游戏进度' : ' · 镜像快照已收录') + '</div>' +
+        '<div class="sn">' + (it.date ? G.esc(it.date) + ' · ' : '') + G.esc(it.src) + (it.external ? '' : ' · 镜像快照已收录') + '</div>' +
         '</div>';
     }
 
@@ -391,7 +391,7 @@
           h += '<div class="sr-nores-tab">「新闻」频道没有找到与「' + G.esc(term) + '」相关的旧闻，但在「网页」频道找到了 ' + all.length + ' 条相关页面。<a href="javascript:void(0)" class="sr-switch-web" id="sr-to-web">切换到「网页」频道查看 →</a></div>';
         } else {
           h += '<div class="sr-empty"><p>抱歉，<b>没有找到</b>与「' + G.esc(term) + '」相关的本地镜像网页。</p>' +
-            '<p class="small muted">小提示：请检查输入的关键词是否有错别字，或减少一个词试试（例如只输入“火灾”或“旅馆”）。</p>' +
+            '<p class="small muted">请检查输入的关键词是否有错别字，或减少一个词后再试。</p>' +
             '<div class="sr-try"><div style="margin-bottom:8px">大家都在搜：</div>' +
             '<a href="javascript:void(0)" class="sq">云栖山红叶</a><a href="javascript:void(0)" class="sq">柑橘</a><a href="javascript:void(0)" class="sq">广场舞</a><a href="javascript:void(0)" class="sq">美食</a><a href="javascript:void(0)" class="sq">消防</a>' +
             '<div class="small muted" style="margin-top:12px">也可以按目录慢慢逛：<a href="' + G.ROOT + 'hotel/">归栖旅馆官网</a> · <a href="' + G.ROOT + 'bbs/">临雾生活网</a> · <a href="' + G.ROOT + 'archive/">网页时光机</a> · <a href="' + G.ROOT + 'desk/">档案员工作台</a></div></div></div>';
@@ -420,7 +420,7 @@
       });
       out.innerHTML = '<div class="sr-home-hd"><span>本地旧闻与生活资讯 · 随便看看</span><a href="javascript:void(0)" class="sr-go-news">进入「新闻」频道 →</a></div>' +
         homeItems.map(function (it) { return itemHtml(it, ''); }).join('') +
-        '<div class="sr-home-foot small muted">提示：以上为普通本地旧闻示例。输入“归栖旅馆”“404”等词开始查你的案子；这些生活旧闻没有密码。</div>';
+        '<div class="sr-home-foot small muted">以上为本地旧闻示例。可输入关键词查询本地网页与旧闻。</div>';
       var gn = $('.sr-go-news');
       if (gn) on(gn, 'click', function () { setTab('news'); });
     }
@@ -469,16 +469,28 @@
     try { initQ = new URLSearchParams(location.search).get('q') || ''; } catch (e) { }
     if (initQ) doSearch(initQ, false);
     else { setTabs(); renderHome(); }
+    window.addEventListener('pageshow', function (ev) {
+      if (!ev.persisted) return;
+      var u; try { u = new URLSearchParams(location.search); } catch (e) { return; }
+      var qq = u.get('q') || '';
+      tab = u.get('t') === 'news' ? 'news' : 'web';
+      q.value = qq;
+      if (qq) render(qq); else { setTabs(); renderHome(); }
+      setTabs();
+    });
   };
   /* ============================== OA 登录 ============================== */
   handlers['oa-login'] = function () {
+    var next = '';
+    try { next = G.safeNext(new URLSearchParams(location.search).get('next')); } catch (e) { }
+    if (S.flags.oaLogin) { location.replace(next || G.ROOT + 'oa/'); return; }
     function goLogin() {
       var u = ($('#oa-user').value || '').trim().toLowerCase(), p = ($('#oa-pass').value || '').trim();
-      if (u !== 'linguodong') { G.setMsg('#oa-msg', '账号不存在。提示：前台员工姓名全拼小写（参考官网沿革与签到表）。', false); return; }
+      if (!u || !p) { G.setMsg('#oa-msg', '请输入账号和密码。', false); return; }
       G.checkPwd(p, 'oa').then(function (ok) {
-        if (ok) { flag('oaLogin'); note('已登录归栖旅馆 OA：林国栋（linguodong / 0414），2008 年入职。'); location.href = G.ROOT + 'oa/'; }
-        else G.setMsg('#oa-msg', '密码不对。规则：入职年份后两位 + 工号四位。', false);
-      }).catch(function () { G.setMsg('#oa-msg', '当前页面环境无法校验，请通过 http(s) 访问。', false); });
+        if (ok && u === 'linguodong') { flag('oaLogin'); note('已登录归栖旅馆 OA：林国栋（前台 0414）。'); location.replace(next || G.ROOT + 'oa/'); }
+        else G.setMsg('#oa-msg', '账号或密码错误。', false);
+      }).catch(function () { G.setMsg('#oa-msg', '登录失败，请重试。', false); });
     }
     on('#oa-btn', 'click', goLogin);
     var p = $('#oa-pass'); if (p) p.addEventListener('keydown', function (e) { if (e.key === 'Enter') goLogin(); });
@@ -512,7 +524,7 @@
     on('#pms-swap', 'click', function () {
       var nm = S.name || '档案员';
       if (!confirm('确认将 404 房登记人由【' + nm + '】变更为【宋遥】？')) return;
-      flag('swapped'); location.href = G.ROOT + 'endings/checkin/';
+      flag('swapped'); location.replace(G.ROOT + 'endings/checkin/');
     });
     update();
   });
@@ -552,9 +564,9 @@
   handlers['oa-access'] = oaPage(function () {
     function unlock() {
       var pwd = $('#zip-pwd').value;
-      if (!pwd) return;
+      if (!pwd) { G.setMsg('#zip-msg', '请输入口令。', false); return; }
       G.checkPwd(pwd, 'zip').then(function (ok) {
-        if (!ok) { G.setMsg('#zip-msg', '解压失败：口令错误（ZipCrypto: WRONG PASSWORD）。规则见交接班日志第 4 条。', false); return null; }
+        if (!ok) { G.setMsg('#zip-msg', '解压失败：口令错误。', false); return null; }
         return G.decrypt(window.__ENC.accessHtml, pwd).then(function (html) {
           $('#zip-result').innerHTML = html; G.show('#zip-result', true);
           G.setMsg('#zip-msg', '解压成功：access_20141003.csv（7 条记录 + 运维注释）。已同步作为证据 ② 归档。', true);
@@ -563,11 +575,11 @@
             note('门禁原始日志：C404 于 23:41:07 进物理门 404；03:41:20 内侧把手开门 6120ms；03:53:10 再开 4000ms；03:53:14 关上。门内侧可正常开启，不是断电锁死。');
           }
         });
-      }).catch(function () { G.setMsg('#zip-msg', '口令或环境有误，请重试。', false); });
+      }).catch(function () { G.setMsg('#zip-msg', '解压失败，请重试。', false); });
     }
     on('#zip-btn', 'click', unlock);
     var i = $('#zip-pwd'); if (i) i.addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
-    if (S.flags.gotAccess) G.setMsg('#zip-msg', '已解锁过：再次输入八位口令即可重新查看（口令是开业日期）。', true);
+    if (S.flags.gotAccess) G.setMsg('#zip-msg', '已解压过，重新输入口令可再次查看。', true);
   });
 
   handlers['oa-cctv'] = oaPage(function () {
@@ -629,7 +641,7 @@
       var v = $('#cctv-code').value;
       G.checkPwd(v, 'cctv').then(function (ok) {
         if (ok) { flag('cctvUnlocked'); note('消控 NVR 调阅口令校验通过（巡检检验卡上的四位测试码），进入监控回放。'); showUnlocked(); }
-        else G.setMsg('#cctv-msg', '调阅口令错误（ACCESS DENIED）。去巡检系统看那张闭门器检验卡。', false);
+        else G.setMsg('#cctv-msg', '调阅口令错误。', false);
       });
     }
     on('#cctv-btn', 'click', tryCode);
@@ -645,7 +657,7 @@
         note('CAM-403 时钟慢 7 分钟（标准 03:47:05 时它显示 03:40:05）；补偿 +7 后对齐，露出四层西走廊尽头约 3 米的盲区。');
         setTimeout(function () { G.show('#calib-box', false); }, 700);
       } else {
-        G.setMsg('#sync-msg', '补偿值不对。分别看两路 OSD 的时钟：同一“标准时刻”，CAM-403 比 CAM-405 慢了多少？', false);
+        G.setMsg('#sync-msg', '补偿值不对。', false);
       }
     });
     var gz = $('.gapzone');
@@ -663,8 +675,8 @@
     on('#ch04-btn', 'click', function () {
       var v = $('#ch04-input').value;
       G.checkPwd(v, 'ch04').then(function (ok) {
-        if (ok) { flag('ch04Unlocked'); note('输入门缝纸角上的四位手写数字，CH04（走廊尽头·门内视角）隐藏分区已恢复。'); G.setMsg('#ch04-msg', '恢复成功：CH04 隐藏分区已挂载。', true); renderCh04(); }
-        else G.setMsg('#ch04-msg', '口令错误。提示：门缝纸角上的四个数字。', false);
+        if (ok) { flag('ch04Unlocked'); note('输入门缝纸角上的四位手写数字，CH04（走廊尽头·门内视角）通道已恢复。'); G.setMsg('#ch04-msg', '恢复成功：CH04 通道已恢复调阅。', true); renderCh04(); }
+        else G.setMsg('#ch04-msg', '口令错误。', false);
       });
     });
     on('#ch04-save', 'click', function () {
@@ -745,7 +757,7 @@
           G: 'TAPE-G（0410–0420）：消防车到了以后的通话，已经晚了。',
           H: 'TAPE-H（0920–0930）：2014-09-30 供货商询价，放错柜子了。'
         }[t] || '空带。';
-        player.innerHTML = '<div class="player"><b style="color:#f3c977">TAPE-' + t + '</b><p class="small" style="color:#b8ab93">' + info + '</p><p class="small" style="color:#7f7666">卷标不对。去话务详单查一下：那一通电话是几点打出的？</p></div>';
+        player.innerHTML = '<div class="player"><b style="color:#f3c977">TAPE-' + t + '</b><p class="small" style="color:#b8ab93">' + info + '</p><p class="small" style="color:#7f7666">卷标不对。</p></div>';
         return;
       }
       if (!window.__TAPE_B) {
@@ -779,7 +791,7 @@
       {
         id: 3, q: '“……就算我听见了又怎样？我那时候只是个前台。”',
         ok: ['e5'], need: 'heardCall',
-        needMsg: '（对方没有回应。你手里还没有那盘录音——去磁带柜，找 0340–0350 那一盘，听完再来。）',
+        needMsg: '（对方没有回应。）',
         win: '（很久之后）“……我听见了。她说‘是 404，不是 403，把门口那个布草架挪开就是 404’。我回头看了一眼郑世昌。他冲我摇了下头。消防员已经走出去了。……我欠她一句话，欠了十二年。”',
         lose: '这跟我问的不是一回事。'
       }
@@ -809,8 +821,8 @@
         var v = sel.value;
         if (!v) { G.setMsg('#ch-msg-' + c.id, '先选一件证据。', false); return; }
         me(c.q.replace(/^“|”$/g, ''));
-        if (c.ok.indexOf(v) < 0) { them(c.lose); G.setMsg('#ch-msg-' + c.id, '他避开了。换一件能对上的原始件试试。', false); return; }
-        if (c.need && !S.flags[c.need]) { them(c.needMsg); G.setMsg('#ch-msg-' + c.id, '证据还不够硬——先去拿到那盘录音。', false); return; }
+        if (c.ok.indexOf(v) < 0) { them(c.lose); G.setMsg('#ch-msg-' + c.id, '证据不对。', false); return; }
+        if (c.need && !S.flags[c.need]) { them(c.needMsg); G.setMsg('#ch-msg-' + c.id, '证据不对。', false); return; }
         flag('chat' + c.id); them(c.win); G.setMsg('#ch-msg-' + c.id, '✅ 他承认了。', true);
         sel.disabled = true; $('#ch-btn-' + c.id).disabled = true;
         if (S.flags.chat1 && S.flags.chat2 && S.flags.chat3 && !S.flags.lgdConfess) {
@@ -820,19 +832,19 @@
         }
       });
     });
-    // 质询 4：法条质询（2026 档案员外部查证 · 独立支线）
+    // 质询 4：法条质询（2026 外部公开资料核对 · 补充核查）
     function openLetter(pwd) {
       G.decrypt(window.__ENC.law44Letter, pwd).then(function (html) {
         $('#law44-letter').innerHTML = html; G.show('#law44-letter-box', true);
-      }).catch(function () { G.setMsg('#law44-msg', '解密信件失败，请重试。', false); });
+      }).catch(function () { G.setMsg('#law44-msg', '无法打开附件，请重试。', false); });
     }
     on('#law44-btn', 'click', function () {
       var v = ($('#law44-pwd').value || '').trim();
-      if (!v) { G.setMsg('#law44-msg', '请输入两位数字条款号。', false); return; }
+      if (!v) { G.setMsg('#law44-msg', '请输入条款号。', false); return; }
       G.checkPwd(v, 'law44').then(function (ok) {
-        if (!ok) { G.setMsg('#law44-msg', '他沉默地摇头：“……你确定是这个条数？去旁边的《消防法》全文页搜「引导在场人员疏散」再核对一下。”', false); return; }
+        if (!ok) { G.setMsg('#law44-msg', '条款号不对。', false); return; }
         flag('law44Done');
-        G.setMsg('#law44-msg', '✓ 第四十四条已出示。他盯着那句话看了很久。', true);
+        G.setMsg('#law44-msg', '✓ 条款已出示。他盯着那句话看了很久。', true);
         them('……四十四条。“现场工作人员应当立即组织、引导在场人员疏散。”……这一条从我 2008 年进酒店那天起就没变过，不是没人教过我。那晚广播放着“请留在房内”，我一句话都没纠正。你要的那封信，我 2017 年写好了没敢寄——就在 OA 人事草稿箱里。');
         note('法条质询（第 44 条）突破林国栋心理防线：现行《消防法》第 44 条规定现场工作人员应立即组织、引导疏散；林国栋交出 2017 年未寄出的离职信草稿（已展开在本页下方）。');
         openLetter(v);
@@ -840,19 +852,19 @@
       });
     });
     if ($('#law44-pwd')) $('#law44-pwd').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#law44-btn').click(); });
-    if (S.flags.law44Done) G.setMsg('#law44-msg', '你已完成过法条质询（重新输入条款号可再次展开离职信）。', true);
+    if (S.flags.law44Done) G.setMsg('#law44-msg', '已完成法条质询，可再次输入条款号查看附件。', true);
   });
 
   handlers['oa-records'] = oaPage(function () {
     if (S.flags.reportRestored) {
-      G.setMsg('#rp-msg', '已解封过：口令就是副卡背面那句七个字的话（标点可省略）。重新输入可再次查看第 9–11 页。', true);
-      var inp = $('#rp-pwd'); if (inp) inp.placeholder = '已解封过，可重新输入口令查看';
+      G.setMsg('#rp-msg', '已调阅过，重新输入口令可再次查看第 9–11 页。', true);
+      var inp = $('#rp-pwd'); if (inp) inp.placeholder = '请输入覆盖口令';
     }
     function unlock() {
       var pwd = $('#rp-pwd').value;
-      if (!pwd) return;
+      if (!pwd) { G.setMsg('#rp-msg', '请输入口令。', false); return; }
       G.checkPwd(pwd, 'override').then(function (ok) {
-        if (!ok) { G.setMsg('#rp-msg', '口令不对。先去「残页拼合台」把住宿登记副卡拼好，看背面那行蓝铅笔字。', false); return null; }
+        if (!ok) { G.setMsg('#rp-msg', '口令错误。', false); return null; }
         return G.decrypt(window.__ENC.rp, pwd).then(function (html) {
           $('#rp-pages').innerHTML = html; G.show('#rp-pages', true); G.show('#rp-unlock', false);
           var gn = $('#rp-ghost-name'); if (gn) gn.textContent = S.name || '档案员';
@@ -860,7 +872,7 @@
           flag('reportRestored'); flag('nameIn404');
           if (fresh) note('第 9–11 页解封：死者宋遥是 404 房住客；03:52:40 消防员被林国栋指往 403；旅馆在隐患整改、房态管理、应急广播、现场引导四个环节负主要责任。同时，404 房房态卡上出现了你的档案员署名（已入住·长包）——去「房态管理」查看。');
         });
-      }).catch(function () { G.setMsg('#rp-msg', '口令或环境有误，请重试。', false); });
+      }).catch(function () { G.setMsg('#rp-msg', '无法打开文件，请重试。', false); });
     }
     on('#rp-btn', 'click', unlock);
     var i = $('#rp-pwd'); if (i) i.addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
@@ -878,7 +890,7 @@
       tray.innerHTML = '';
       [1, 3, 0, 2].forEach(function (p) {
         if (S.ledger.indexOf(p) >= 0) return;
-        var d = document.createElement('div'); d.className = 'pz' + (sel === p ? ' sel' : ''); d.innerHTML = '<img src="' + assetUrl(PZ.pieces[p]) + '"> alt="残片">';
+        var d = document.createElement('div'); d.className = 'pz' + (sel === p ? ' sel' : ''); d.innerHTML = '<img src="' + assetUrl(PZ.pieces[p]) + '" alt="残片">';
         d.addEventListener('click', function () { sel = p; render(); });
         tray.appendChild(d);
       });
@@ -1119,7 +1131,7 @@
     });
     on('#st3-btn', 'click', function () {
       if (!S.flags.cleanupStopped) { G.setMsg('#st3-msg', '先中止清理。', false); return; }
-      if (chosen !== 'a' && !S.flags.doorPlaced) { G.setMsg('#st3-msg', '位置不对。想想门禁日志里“C404 → 物理门 404”的位置，还有宋遥的手绘草图。', false); return; }
+      if (chosen !== 'a' && !S.flags.doorPlaced) { G.setMsg('#st3-msg', '所填信息有误。', false); return; }
       var card = $('#st3-card').value, pass = $('#st3-pass').value;
       Promise.all([G.checkPwd(card, 'card'), G.checkPwd(pass, 'override')]).then(function (r) {
         if (r[0] && r[1]) {
@@ -1129,26 +1141,24 @@
           }
           G.setMsg('#st3-msg', '归位成功：404 门牌已挂回四层西走廊尽头；房卡 C404 已归还宋遥；覆盖口令通过。', true);
           refresh();
-        } else if (!r[0] && !r[1]) G.setMsg('#st3-msg', '房卡号和覆盖口令都不对。', false);
-        else if (!r[0]) G.setMsg('#st3-msg', '位置和口令对了，但房卡号不对（副卡上那个以 C 开头的三位）。', false);
-        else G.setMsg('#st3-msg', '房卡号对了，覆盖口令不对（副卡背面那句七个字的话）。', false);
+        } else G.setMsg('#st3-msg', '所填信息有误。', false);
       });
     });
     on('#st5-btn', 'click', function () {
       if (!(S.flags.cleanupStopped && S.flags.evidenceLocked && S.flags.doorPlaced && S.flags.routeDrawn)) return;
       flag('sharePublished');
       logln('[23:07:00] 公开表格《404 号房档案与实测图补全记录》已发布 → /share/record/');
-      location.href = G.ROOT + 'share/record/';
+      location.replace(G.ROOT + 'share/record/');
     });
     on('#bad-btn', 'click', function () {
       if (!confirm('确认“无异常”并结算尾款 ¥800？此操作不可撤销。')) return;
       S.ending = 'notfound'; G.save();
-      location.href = G.ROOT + 'endings/notfound/';
+      location.replace(G.ROOT + 'endings/notfound/');
     });
     refresh();
   });
 
-  /* ============================== 共享档案 & 结局 ============================== */
+  /* ============================== 共享档案与收尾记录 ============================== */
   handlers['share-record'] = function () {
     if (!S.flags.sharePublished) { G.show('#sh-locked', true); G.show('#sh-live', false); return; }
     G.show('#sh-locked', false); G.show('#sh-live', true);
@@ -1183,7 +1193,7 @@
     var e = $('#ck-name'); if (e) e.textContent = nm;
     try {
       var prev = localStorage.getItem('guiqi404_prev_guest');
-      if (prev) { var pe = $('#ck-echo'); pe.textContent = '（你的浏览器记得：上一位 404 长包住客是「' + prev + '」。）'; pe.classList.remove('hide'); }
+      if (prev) { var pe = $('#ck-echo'); pe.textContent = '房态系统里，上一位 404 长包住客的登记记录还留着：「' + prev + '」。有些东西删不干净。'; pe.classList.remove('hide'); }
       localStorage.setItem('guiqi404_prev_guest', nm);
     } catch (err) { }
   };

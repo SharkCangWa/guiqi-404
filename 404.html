@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>404 · 页面不存在</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23141a24'/%3E%3Crect x='18' y='9' width='28' height='46' rx='2' fill='%23c9a25a'/%3E%3Ccircle cx='41' cy='37' r='2.4' fill='%23141a24'/%3E%3Crect x='14' y='49' width='36' height='7' rx='2' fill='%23b02020'/%3E%3C/svg%3E">
-<!-- 本页面为虚构网页解谜游戏《404 号房间不存在》的 404 场景。 -->
 <!-- 旧版 404 房页没有删干净：hotel/unlisted/room-0404/ （rooms/404 早就没有页面了，所以才会落到这一页） -->
 <style>
   html,body{margin:0;height:100%}
@@ -35,7 +34,7 @@
 (function(){
   var p = location.pathname;
   var base = p.indexOf('/guiqi-404/') >= 0 ? '/guiqi-404/' : '/';
-  // 兼容玩家手敲旧 .html 链接：若指向无后缀页面则一次性跳转（不存在则防循环留在 404）
+  // 兼容旧 .html 链接：若指向无后缀页面则一次性跳转（不存在则防循环留在 404）
   try {
     if (/[.]html?$/i.test(p) && !/[/]404[.]html$/i.test(p)) {
       var clean = p.replace(/[/]index[.]html?$/i, '/').replace(/[.]html?$/i, '/');

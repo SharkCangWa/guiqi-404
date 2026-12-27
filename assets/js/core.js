@@ -134,23 +134,21 @@
       '<div class="gj-pane" id="gj-pane-util">' +
       '<div class="gj-tiny">档案员：<b id="gj-username">未署名</b></div>' +
       '<div class="gj-srcbox-ext" style="margin-top:8px;border:1px solid #cdd9e8;background:#f3f7fd;padding:8px 10px;border-radius:4px">' +
-      '<div style="font-size:12px;font-weight:700;color:#1c3f73">🌐 外部查证工具箱（真实网站 · 新窗口打开）</div>' +
+      '<div style="font-size:12px;font-weight:700;color:#1c3f73">🌐 外部公开资料（新窗口打开）</div>' +
       '<div style="font-size:12px;line-height:1.9;margin-top:4px">' +
       '<a href="https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202307/t20230726_3207767.html" target="_blank" rel="noopener noreferrer">《消防法》全文 · 首都之窗 ↗</a><br>' +
       '<a href="http://www.chenggu.gov.cn/cgxzf/cgztzl/rdzl/cgxf/202504/8c480b559647419ab0ce180602a878a7.shtml" target="_blank" rel="noopener noreferrer">宾馆饭店消防安全指南 · 城固县政府 ↗</a></div>' +
-      '<details style="margin-top:6px;font-size:11.5px;color:#4b4233;background:#fff;padding:5px 7px;border-radius:3px;border:1px dashed #c9bfa6"><summary style="cursor:pointer;color:#6b5428;font-weight:700">离线法条摘录（网页打不开时点这里）</summary>' +
-      '<p style="margin:5px 0"><b>第 28 条</b>：不得占用、堵塞、封闭疏散通道、安全出口、消防车通道；人员密集场所门窗不得设置影响逃生和灭火救援的障碍物。</p>' +
-      '<p style="margin:5px 0"><b>第 44 条</b>：任何人发现火灾都应当立即报警；人员密集场所发生火灾，现场工作人员应当立即组织、引导在场人员疏散。</p></details></div><hr class="gj-sep">' +
-      '<div class="gj-tiny">手机不方便改地址栏时，可在这里输入站内路径直达（相对仓库根目录，例如 <span class="mono">oa/login</span>）：</div>' +
+      '</div><hr class="gj-sep">' +
+      '<div class="gj-tiny">手机不方便改地址栏时，可在这里输入站内路径直达（例如 <span class="mono">oa/login</span>）：</div>' +
       '<div class="gj-go"><input id="gj-go-input" placeholder="hotel/" autocomplete="off"><button type="button" class="gj-btn" id="gj-go-btn">前往</button></div>' +
       '<div class="gj-tiny" id="gj-path-preview"></div><hr class="gj-sep">' +
       '<button type="button" class="gj-btn ghost" id="gj-src-btn">查看本页网页源码（Ctrl+U）</button>' +
       '<div id="gj-src-box" class="hide" style="margin-top:8px"></div><hr class="gj-sep">' +
-      '<button type="button" class="gj-btn ghost" id="gj-export-btn">导出存档码</button>' +
-      '<button type="button" class="gj-btn ghost" id="gj-import-btn">导入存档码</button>' +
-      '<button type="button" class="gj-btn danger" id="gj-reset-btn">清空存档重来</button>' +
+      '<button type="button" class="gj-btn ghost" id="gj-export-btn">导出本机记录</button>' +
+      '<button type="button" class="gj-btn ghost" id="gj-import-btn">导入本机记录</button>' +
+      '<button type="button" class="gj-btn danger" id="gj-reset-btn">重置本机记录</button>' +
       '<div class="gj-tiny" id="gj-save-box" style="margin-top:8px;word-break:break-all"></div>' +
-      '<hr class="gj-sep"><div class="gj-tiny">进度自动保存在本浏览器。换设备请用“导出存档码”。</div>' +
+      '<hr class="gj-sep"><div class="gj-tiny">进度自动保存在本浏览器。换设备请用“导出本机记录”。</div>' +
       '</div></div>';
     document.body.appendChild(d);
     fab.addEventListener('click', function () { d.classList.toggle('open'); refreshHelper(); });
@@ -188,13 +186,13 @@
     document.getElementById('gj-export-btn').addEventListener('click', function () {
       var code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
       document.getElementById('gj-save-box').textContent = code;
-      try { if (navigator.clipboard) navigator.clipboard.writeText(code); toast('存档码已生成并尝试复制'); } catch (e) { }
+      try { if (navigator.clipboard) navigator.clipboard.writeText(code); toast('本机记录已生成并尝试复制'); } catch (e) { }
     });
     document.getElementById('gj-import-btn').addEventListener('click', function () {
       var box = document.getElementById('gj-save-box');
       if (box.dataset.mode !== 'import') {
         box.dataset.mode = 'import';
-        box.innerHTML = '<input id="gj-import-input" placeholder="粘贴存档码后按回车" style="width:100%;padding:5px;border:1px solid #c9bda6;border-radius:3px">';
+        box.innerHTML = '<input id="gj-import-input" placeholder="粘贴本机记录后按回车" style="width:100%;padding:5px;border:1px solid #c9bda6;border-radius:3px">';
         document.getElementById('gj-import-input').focus();
         document.getElementById('gj-import-input').addEventListener('keydown', function (ev) {
           if (ev.key === 'Enter') {
@@ -205,20 +203,20 @@
               if (typeof S.unreadNotes !== 'number') S.unreadNotes = 0;
               if (typeof S.flowStage !== 'number') S.flowStage = -1;
               if (S.hints) delete S.hints;
-              save(); toast('存档已导入，正在刷新…'); setTimeout(function () { location.reload(); }, 600);
-            } catch (e) { toast('存档码无效'); }
+              save(); toast('本机记录已导入，正在刷新…'); setTimeout(function () { location.reload(); }, 600);
+            } catch (e) { toast('记录码无效'); }
           }
         });
       }
     });
     document.getElementById('gj-reset-btn').addEventListener('click', function () {
-      if (confirm('确定清空全部进度，从序幕重新开始吗？')) {
-        S = DEFAULT_STATE(); save(); location.href = ROOT;
+      if (confirm('确定重置本机工单记录，从签到台重新开始吗？')) {
+        S = DEFAULT_STATE(); save(); location.replace(ROOT || './');
       }
     });
   }
 
-  // ---------- 阶段任务板（只给方向与进度，不解谜、不给口令或隐藏路径） ----------
+  // ---------- 阶段任务板（只记录核查方向与进度） ----------
   function computeFlow() {
     var f = S.flags || {}, seen = S.seen || {};
     function sv() { for (var i = 0; i < arguments.length; i++) if (seen[arguments[i]]) return true; return false; }
@@ -292,42 +290,42 @@
         }
       },
       {
-        title: '质询与支线', short: '质询与支线',
+        title: '质询与补充核查', short: '质询与补充核查',
         items: [
-          { label: '在旧聊天中完成第 1 张证据牌质询', done: !!f.chat1 },
-          { label: '在旧聊天中完成第 2 张证据牌质询', done: !!f.chat2 },
-          { label: '在旧聊天中完成第 3 张证据牌质询', done: !!f.chat3 }
+          { label: '在旧聊天中完成第 1 项证据质询', done: !!f.chat1 },
+          { label: '在旧聊天中完成第 2 项证据质询', done: !!f.chat2 },
+          { label: '在旧聊天中完成第 3 项证据质询', done: !!f.chat3 }
         ],
-        advice: '六件原始件已经收齐。下一步去「与前台 0414 的旧聊天」，用手中的证据牌逐张质询；两条支线是选做内容，不影响主线通关。',
+        advice: '六件原始件已经收齐。下一步去「与前台 0414 的旧聊天」，用手中的原始件逐项质询；两条补充核查属于可选内容，不影响主流程。',
         next: function () {
           return [{ label: '打开旧聊天质询', href: 'oa/chat/', primary: true }, { label: '打开 OA 总台', href: 'oa/' }];
         }
       },
       {
-        title: '解封《“10·4”事故说明》', short: '解封事故说明',
+        title: '调阅《“10·4”事故说明》缺页', short: '调阅事故说明',
         items: [
           { label: '在残页拼合台拼齐住宿登记副卡', done: !!(f.ledgerDone || hasEvidence('e6')) },
-          { label: '在事故说明中解封第 9–11 页', done: !!f.reportRestored }
+          { label: '在事故说明中调阅第 9–11 页', done: !!f.reportRestored }
         ],
-        advice: '回到 OA 整理「事故说明」与「残页拼合台」，尝试解封《“10·4”事故说明》第 9–11 页；这一步完成后终章入口会打开。',
+        advice: '回到 OA 整理「事故说明」与「残页拼合台」，调阅《“10·4”事故说明》第 9–11 页；这一步完成后即可进入最后的清理终端。',
         next: function () {
           return [{ label: '打开事故说明', href: 'oa/records/', primary: true }, { label: '残页拼合台', href: 'oa/restore/' }];
         }
       },
       {
-        title: finished ? '归档完成 · 结局《' + endingName + '》' : (S.ending ? '终章 · 清理终端（已触发《' + endingName + '》）' : '终章 · 清理终端与公开发布'), short: '终章与结局',
+        title: finished ? '归档完成 · 记录《' + endingName + '》' : (S.ending ? '最后的归档 · 清理终端（已形成《' + endingName + '》记录）' : '最后的归档 · 清理终端与公开发布'), short: '清理终端与发布',
         items: [
           { label: '中止 CLEANUP_404 自动清理', done: !!f.cleanupStopped },
           { label: '将 6 件原始件锁定为只读归档', done: !!f.evidenceLocked },
           { label: '让 404 门牌归位', done: !!f.doorPlaced },
           { label: '在疏散图上画好逃生路线', done: !!f.routeDrawn },
           { label: '公开发布共享档案', done: !!f.sharePublished },
-          { label: '达成任一结局', done: !!(S.ending || f.endingFound || f.endingCheckin) }
+          { label: '完成一次归档处理', done: !!(S.ending || f.endingFound || f.endingCheckin) }
         ],
-        advice: finished ? '本轮归档已达成结局《' + endingName + '》。可以回到工作台补完支线，或从存档重新选择体验其他结局。'
-          : (f.sharePublished ? '共享档案已经发布，打开共享档案页查看最终结局。'
-            : (S.ending ? '你已看过结局《' + endingName + '》。如果还想走完主线归档，回到「清理终端」完成四步并公开发布共享档案。'
-              : '终章在「清理终端 CLEANUP_404」：中止自动清理、锁定 6 件原始件、让 404 门牌归位、在疏散图上画好逃生路线，最后公开发布共享档案；也可以回「房态管理」看看新变化。')),
+        advice: finished ? '本次归档已形成记录《' + endingName + '》。可以回到工作台继续复核材料，或重置本机记录后重新处理。'
+          : (f.sharePublished ? '共享档案已经发布，打开共享档案页查看最终归档记录。'
+            : (S.ending ? '本次已形成记录《' + endingName + '》。如需继续完成归档，回到「清理终端」完成四步并公开发布共享档案。'
+              : '最后的归档步骤在「清理终端 CLEANUP_404」：中止自动清理、锁定 6 件原始件、让 404 门牌归位、在疏散图上画好逃生路线，最后公开发布共享档案；也可以回「房态管理」看看新变化。')),
         next: function () {
           if (finished) {
             var arr = [];
@@ -346,8 +344,8 @@
     var doneCount = 0;
     for (var i = 0; i < items.length; i++) if (items[i].done) doneCount++;
     var branches = [
-      { label: '法条质询《未寄出的离职信》（选做）', done: !!f.law44Done },
-      { label: '老陈 03:47 报警更正帖（选做）', done: !!f.chenThreadDone }
+      { label: '法条质询《未寄出的离职信》（可选）', done: !!f.law44Done },
+      { label: '老陈 03:47 报警更正帖（可选）', done: !!f.chenThreadDone }
     ];
     var pct = Math.round(((idx + (items.length ? doneCount / items.length : 0)) / stages.length) * 100);
     return {
@@ -380,14 +378,14 @@
     }
     h += '</div>';
     if (flow.showBranches) {
-      h += '<div class="gj-flow-label" style="margin-top:12px">支线 <span>选做 · 不影响主线通关</span></div><div class="gj-flow-list">';
+      h += '<div class="gj-flow-label" style="margin-top:12px">补充核查 <span>可选 · 不影响主流程</span></div><div class="gj-flow-list">';
       for (var b = 0; b < flow.branches.length; b++) {
         var br = flow.branches[b];
         h += '<div class="gj-flow-item' + (br.done ? ' done' : '') + '"><span class="mk">' + (br.done ? '✓' : '○') + '</span><span>' + esc(br.label) + '</span></div>';
       }
       h += '</div>';
     }
-    h += '<div class="gj-flow-label" style="margin-top:12px">全流程阶段</div><div class="gj-flow-steps">';
+    h += '<div class="gj-flow-label" style="margin-top:12px">全部核查阶段</div><div class="gj-flow-steps">';
     for (var k = 0; k < flow.stages.length; k++) {
       var cls = (flow.finished || k < flow.idx) ? ' done' : (k === flow.idx ? ' now' : '');
       h += '<div class="gj-flow-step' + cls + '"><b>' + (k + 1) + '</b><span>' + esc(flow.stages[k].short) + '</span></div>';
@@ -417,7 +415,7 @@
       ev += '<div class="gj-ev ' + (got ? '' : 'miss') + '">' + (got ? '<span class="ok">已归档</span>' : '<span class="ok" style="color:#aaa">未取得</span>') +
         '<b>' + esc(e.name) + '</b><small>' + (got ? esc(e.desc) : '还没有拿到这件原始件。') + '</small></div>';
     }
-    ev += '<div class="gj-tiny">证据用于终章「锁定只读归档」，也是质询旧聊天时唯一的底牌。</div>';
+    ev += '<div class="gj-tiny">证据用于最后的只读归档，也是核对旧聊天时的依据。</div>';
     document.getElementById('gj-pane-ev').innerHTML = ev;
 
     // 线索
@@ -432,7 +430,7 @@
       '<a class="gj-btn" style="text-decoration:none" href="' + ROOT + 'desk/">档案员工作台</a>' +
       '<a class="gj-btn ghost" style="text-decoration:none" href="' + ROOT + 'desk/workorder/">正式工单</a>' +
       '<a class="gj-btn ghost" style="text-decoration:none" href="' + ROOT + 'desk/tutorial/">新手测试单</a></div>' +
-      '<div class="gj-tiny" style="margin-top:8px">阶段清单只提供方向与进度记录，不显示口令或隐藏路径；你可以按任意顺序继续探索。</div>';
+      '<div class="gj-tiny" style="margin-top:8px">阶段清单只记录核查进度与待办方向，具体内容以原始页面为准；你可以按任意顺序继续核查。</div>';
     document.getElementById('gj-pane-prog').innerHTML = pr;
   }
 
@@ -444,6 +442,17 @@
     if (seenId && !S.seen[seenId]) { S.seen[seenId] = 1; save(); }
     buildHelper();
     refreshHelper();
+    applyBackLinks();
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== document && !(t.hasAttribute && t.hasAttribute('data-reset-run'))) t = t.parentNode;
+      if (t && t !== document) {
+        e.preventDefault();
+        if (confirm('确定重置本机工单记录，从签到台重新开始吗？')) {
+          S = DEFAULT_STATE(); save(); location.replace(ROOT || './');
+        }
+      }
+    });
   });
 
   // ---------- 页面小工具 ----------
@@ -451,9 +460,41 @@
   function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function on(sel, ev, fn) { var el = typeof sel === 'string' ? qs(sel) : sel; if (el) el.addEventListener(ev, fn); return el; }
   function go(rel) { location.href = ROOT + rel; }
+  function safeNext(raw) {
+    if (!raw) return '';
+    try {
+      var u = new URL(raw, location.href);
+      if (u.origin !== location.origin) return '';
+      var base = new URL(ROOT || './', location.href).pathname;
+      if (base !== '/' && u.pathname.indexOf(base) !== 0) return '';
+      var rel = u.pathname.slice(base === '/' ? 0 : base.length).replace(/^\//, '');
+      if (rel.indexOf('oa/') !== 0 || rel.indexOf('oa/login') === 0) return '';
+      return u.pathname + u.search + u.hash;
+    } catch (e) { return ''; }
+  }
   function requireOa() {
-    if (!has('oaLogin')) { location.replace(ROOT + 'oa/login/'); return false; }
+    if (!has('oaLogin')) {
+      var here = location.pathname + location.search + location.hash;
+      location.replace(ROOT + 'oa/login/?next=' + encodeURIComponent(here));
+      return false;
+    }
     return true;
+  }
+  function applyBackLinks() {
+    var ref = '';
+    try {
+      if (document.referrer) {
+        var u = new URL(document.referrer);
+        if (u.origin === location.origin && !(u.pathname === location.pathname && u.search === location.search)) {
+          ref = u.pathname + u.search + u.hash;
+        }
+      }
+    } catch (e) { }
+    if (!ref) return;
+    qsa('a[data-back]').forEach(function (a) {
+      a.setAttribute('href', ref);
+      a.textContent = '← 返回上一页';
+    });
   }
   function requireName() { return S.name || ''; }
   function setName(n) { S.name = String(n || '').trim().slice(0, 12); save(); refreshHelper(); }
@@ -464,7 +505,7 @@
   window.GJ = {
     ROOT: ROOT, state: function () { return S; }, save: save, has: has, setFlag: setFlag, addEvidence: addEvidence, hasEvidence: hasEvidence,
     addNote: addNote, EVIDENCE: EVIDENCE, checkPwd: checkPwd, decrypt: decrypt, norm: norm, toast: toast,
-    qs: qs, qsa: qsa, on: on, go: go, requireOa: requireOa, requireName: requireName, setName: setName,
+    qs: qs, qsa: qsa, on: on, go: go, safeNext: safeNext, requireOa: requireOa, requireName: requireName, setName: setName,
     show: show, setMsg: setMsg, fmtSub: fmtSub, refreshHelper: refreshHelper, esc: esc,
     getFlow: computeFlow, flowHTML: flowHTML,
     resetState: function () { S = DEFAULT_STATE(); save(); }
