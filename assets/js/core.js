@@ -24,7 +24,7 @@
   ];
 
   var DEFAULT_STATE = function () {
-    return { v: 1, name: '', flags: {}, evidence: [], notes: [], hints: {}, ending: '', seen: {} };
+    return { v: 1, name: '', flags: {}, evidence: [], notes: [], ending: '', seen: {}, unreadNotes: 0, flowStage: -1 };
   };
   var S = null;
   try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
@@ -32,8 +32,10 @@
   if (!S.flags) S.flags = {};
   if (!S.evidence) S.evidence = [];
   if (!S.notes) S.notes = [];
-  if (!S.hints) S.hints = {};
   if (!S.seen) S.seen = {};
+  if (typeof S.unreadNotes !== 'number') S.unreadNotes = 0;
+  if (typeof S.flowStage !== 'number') S.flowStage = -1;
+  if (S.hints) delete S.hints;
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
   function has(f) { return !!S.flags[f]; }
@@ -52,7 +54,9 @@
   function addNote(t) {
     if (!t) return;
     for (var i = 0; i < S.notes.length; i++) if (S.notes[i] === t) return;
-    S.notes.push(t); save(); refreshHelper();
+    S.notes.push(t);
+    S.unreadNotes = (S.unreadNotes || 0) + 1;
+    save(); refreshHelper();
   }
   function hasEvidence(id) { return S.evidence.indexOf(id) >= 0; }
 
@@ -119,15 +123,13 @@
       '<span>工单 LW-2026-0404</span><a href="' + ROOT + 'desk/" style="color:#1c3f73;font-weight:700;text-decoration:none">⌂ 回档案员工作台</a></div>' +
       '<div class="gj-tabs">' +
       '<button type="button" data-tab="ev" class="on">证据</button>' +
-      '<button type="button" data-tab="notes">线索</button>' +
-      '<button type="button" data-tab="hint">提示</button>' +
+      '<button type="button" data-tab="notes">线索<span id="gj-note-dot" class="gj-dot hide"></span></button>' +
       '<button type="button" data-tab="prog">进度</button>' +
       '<button type="button" data-tab="util">工具</button>' +
       '</div>' +
       '<div class="gj-dbody">' +
       '<div class="gj-pane on" id="gj-pane-ev"></div>' +
       '<div class="gj-pane" id="gj-pane-notes"></div>' +
-      '<div class="gj-pane" id="gj-pane-hint"></div>' +
       '<div class="gj-pane" id="gj-pane-prog"></div>' +
       '<div class="gj-pane" id="gj-pane-util">' +
       '<div class="gj-tiny">档案员：<b id="gj-username">未署名</b></div>' +
@@ -157,6 +159,7 @@
     for (var i = 0; i < tabs.length; i++) {
       tabs[i].addEventListener('click', function () {
         curTab = this.getAttribute('data-tab');
+        if (curTab === 'notes' && S.unreadNotes) { S.unreadNotes = 0; save(); }
         for (var j = 0; j < tabs.length; j++) tabs[j].classList.toggle('on', tabs[j] === this);
         var panes = d.querySelectorAll('.gj-pane');
         for (var k = 0; k < panes.length; k++) panes[k].classList.toggle('on', panes[k].id === 'gj-pane-' + curTab);
@@ -198,7 +201,10 @@
             try {
               var obj = JSON.parse(decodeURIComponent(escape(atob(this.value.trim()))));
               if (!obj || obj.v !== 1) throw new Error('bad');
-              S = obj; if (!S.flags) S.flags = {}; if (!S.evidence) S.evidence = []; if (!S.notes) S.notes = []; if (!S.hints) S.hints = {}; if (!S.seen) S.seen = {};
+              S = obj; if (!S.flags) S.flags = {}; if (!S.evidence) S.evidence = []; if (!S.notes) S.notes = []; if (!S.seen) S.seen = {};
+              if (typeof S.unreadNotes !== 'number') S.unreadNotes = 0;
+              if (typeof S.flowStage !== 'number') S.flowStage = -1;
+              if (S.hints) delete S.hints;
               save(); toast('存档已导入，正在刷新…'); setTimeout(function () { location.reload(); }, 600);
             } catch (e) { toast('存档码无效'); }
           }
@@ -212,15 +218,197 @@
     });
   }
 
-  function hintKey() { return (window.GJ_PAGE && window.GJ_PAGE.id) || (document.body && document.body.dataset.page) || location.pathname; }
+  // ---------- 阶段任务板（只给方向与进度，不解谜、不给口令或隐藏路径） ----------
+  function computeFlow() {
+    var f = S.flags || {}, seen = S.seen || {};
+    function sv() { for (var i = 0; i < arguments.length; i++) if (seen[arguments[i]]) return true; return false; }
+    var named = !!S.name || !!f.gotName;
+    var tutDone = !!(f.tutorialDone || f.tutorialSkipped);
+    var evN = S.evidence.length;
+    var chatN = (f.chat1 ? 1 : 0) + (f.chat2 ? 1 : 0) + (f.chat3 ? 1 : 0);
+    var mails = !!((f.mailZhengRead || sv('mail-zheng')) && (f.mailQinRead || sv('mail-qin')));
+    var hotelSeen = sv('hotel-index', 'hotel-rooms', 'hotel-reviews', 'hotel-history', 'hotel-notice', 'hotel-room404', 'hotel-drafts', 'hotel-team2013') || !!f.saw404Page || !!f.sawDraft;
+    var outerSeen = sv('bbs-index', 'bbs-t1042', 'bbs-t1088', 'bbs-t1047', 'bbs-life', 'blog-index', 'blog-p1', 'blog-p2', 'blog-p3', 'blog-drafts', 'blog-sketch', 'blog-private', 'blog-about', 'arch-2013', 'arch-20141004', 'arch-20141005', 'archive-index', 'search-index') || !!f.privRead || !!f.chenThreadDone || !!f.law44Done;
+    var loginClue = sv('hotel-history', 'hotel-notice', 'hotel-team2013', 'bbs-t1088', 'blog-drafts', 'oa-login');
+    var endingName = S.ending === 'found' ? '这次有人开门' : (S.ending === 'notfound' ? '确认无异常' : '换房入住');
+    var finished = !!(S.ending && f.sharePublished);
+
+    var idx = 0;
+    if (S.ending) idx = 6;
+    else if (f.sharePublished || f.reportRestored) idx = 6;
+    else if (chatN >= 3) idx = 5;
+    else if (evN >= 6) idx = 4;
+    else if (f.oaLogin && evN >= 1) idx = 3;
+    else if (f.oaLogin) idx = 2;
+    else if (named && tutDone) idx = 1;
+
+    var stages = [
+      {
+        title: '序幕 · 签到与入职', short: '签到入职',
+        items: [
+          { label: '在签到台留下档案员署名', done: named },
+          { label: '阅读项目简报', done: !!(f.briefRead || f.workorderUnlocked) },
+          { label: '完成或跳过新手测试单', done: tutDone }
+        ],
+        advice: '先把入职手续走完：在签到台署名、看项目简报，再决定做新手测试单还是直接跳过。',
+        next: function () {
+          if (!named) return [{ label: '去签到台署名', href: '', primary: true }];
+          if (!f.briefRead && !f.workorderUnlocked) return [{ label: '去读项目简报', href: 'desk/brief/', primary: true }];
+          if (!tutDone) return [{ label: '去新手测试单（可跳过）', href: 'desk/tutorial/', primary: true }];
+          return [{ label: '进入正式工单', href: 'desk/workorder/', primary: true }];
+        }
+      },
+      {
+        title: '外围调查 · 摸清 404', short: '外围调查',
+        items: [
+          { label: '读过临时邮箱里的两封关键来信', done: mails },
+          { label: '浏览过归栖旅馆官网', done: hotelSeen },
+          { label: '翻过论坛、博客或网页时光机', done: outerSeen },
+          { label: '找到与前台员工或 OA 登录规则有关的公开线索', done: loginClue }
+        ],
+        advice: '先在外围网站找 404 曾存在过的痕迹，以及前台员工/OA 登录规则的公开线索；准备好后去 OA 登录页进入内网归档资料。',
+        next: function () {
+          return [{ label: '打开 OA 登录页', href: 'oa/login/', primary: true }, { label: '回工作台继续查公开站点', href: 'desk/' }];
+        }
+      },
+      {
+        title: '进入内网 OA', short: '进入 OA',
+        items: [
+          { label: '登录旅馆 OA', done: !!f.oaLogin },
+          { label: '浏览 OA 工作台或交接班日志', done: sv('oa-index', 'oa-handover') },
+          { label: '开始查看「2014-10 归档资料」', done: evN >= 1 }
+        ],
+        advice: '你已经进入内网。先看工作台公告与交接班日志，再按自己的节奏打开「2014-10 归档资料」里的各模块，收齐六件原始件。',
+        next: function () {
+          return [{ label: '打开 OA 工作台', href: 'oa/', primary: true }, { label: '翻交接班日志', href: 'oa/handover/' }];
+        }
+      },
+      {
+        title: '收齐六件原始件', short: '收齐原始件',
+        items: EVIDENCE.map(function (e) { return { label: e.name, done: hasEvidence(e.id) }; }),
+        advice: '还有 ' + Math.max(0, 6 - evN) + ' 件原始件没收齐。它们分布在 OA 左侧「2014-10 归档资料」的不同模块中，没有固定顺序。',
+        next: function () {
+          return [{ label: '打开 OA 总台', href: 'oa/', primary: true }, { label: '回工作台', href: 'desk/' }];
+        }
+      },
+      {
+        title: '质询与支线', short: '质询与支线',
+        items: [
+          { label: '在旧聊天中完成第 1 张证据牌质询', done: !!f.chat1 },
+          { label: '在旧聊天中完成第 2 张证据牌质询', done: !!f.chat2 },
+          { label: '在旧聊天中完成第 3 张证据牌质询', done: !!f.chat3 }
+        ],
+        advice: '六件原始件已经收齐。下一步去「与前台 0414 的旧聊天」，用手中的证据牌逐张质询；两条支线是选做内容，不影响主线通关。',
+        next: function () {
+          return [{ label: '打开旧聊天质询', href: 'oa/chat/', primary: true }, { label: '打开 OA 总台', href: 'oa/' }];
+        }
+      },
+      {
+        title: '解封《“10·4”事故说明》', short: '解封事故说明',
+        items: [
+          { label: '在残页拼合台拼齐住宿登记副卡', done: !!(f.ledgerDone || hasEvidence('e6')) },
+          { label: '在事故说明中解封第 9–11 页', done: !!f.reportRestored }
+        ],
+        advice: '回到 OA 整理「事故说明」与「残页拼合台」，尝试解封《“10·4”事故说明》第 9–11 页；这一步完成后终章入口会打开。',
+        next: function () {
+          return [{ label: '打开事故说明', href: 'oa/records/', primary: true }, { label: '残页拼合台', href: 'oa/restore/' }];
+        }
+      },
+      {
+        title: finished ? '归档完成 · 结局《' + endingName + '》' : (S.ending ? '终章 · 清理终端（已触发《' + endingName + '》）' : '终章 · 清理终端与公开发布'), short: '终章与结局',
+        items: [
+          { label: '中止 CLEANUP_404 自动清理', done: !!f.cleanupStopped },
+          { label: '将 6 件原始件锁定为只读归档', done: !!f.evidenceLocked },
+          { label: '让 404 门牌归位', done: !!f.doorPlaced },
+          { label: '在疏散图上画好逃生路线', done: !!f.routeDrawn },
+          { label: '公开发布共享档案', done: !!f.sharePublished },
+          { label: '达成任一结局', done: !!(S.ending || f.endingFound || f.endingCheckin) }
+        ],
+        advice: finished ? '本轮归档已达成结局《' + endingName + '》。可以回到工作台补完支线，或从存档重新选择体验其他结局。'
+          : (f.sharePublished ? '共享档案已经发布，打开共享档案页查看最终结局。'
+            : (S.ending ? '你已看过结局《' + endingName + '》。如果还想走完主线归档，回到「清理终端」完成四步并公开发布共享档案。'
+              : '终章在「清理终端 CLEANUP_404」：中止自动清理、锁定 6 件原始件、让 404 门牌归位、在疏散图上画好逃生路线，最后公开发布共享档案；也可以回「房态管理」看看新变化。')),
+        next: function () {
+          if (finished) {
+            var arr = [];
+            if (f.sharePublished) arr.push({ label: '打开共享档案页', href: 'share/record/', primary: true });
+            arr.push({ label: '回到档案员工作台', href: 'desk/' });
+            return arr;
+          }
+          if (f.sharePublished) return [{ label: '打开共享档案页', href: 'share/record/', primary: true }, { label: '回工作台', href: 'desk/' }];
+          return [{ label: '打开清理终端', href: 'oa/cleanup/', primary: true }, { label: '回房态管理看看变化', href: 'oa/pms/' }];
+        }
+      }
+    ];
+
+    var st = stages[idx];
+    var items = st.items || [];
+    var doneCount = 0;
+    for (var i = 0; i < items.length; i++) if (items[i].done) doneCount++;
+    var branches = [
+      { label: '法条质询《未寄出的离职信》（选做）', done: !!f.law44Done },
+      { label: '老陈 03:47 报警更正帖（选做）', done: !!f.chenThreadDone }
+    ];
+    var pct = Math.round(((idx + (items.length ? doneCount / items.length : 0)) / stages.length) * 100);
+    return {
+      idx: idx, total: stages.length, stages: stages, stage: st, items: items, doneCount: doneCount,
+      branches: branches, showBranches: !!(f.oaLogin || idx >= 2),
+      next: st.next(), advice: st.advice, endingName: endingName, finished: finished,
+      pct: Math.max(4, Math.min(100, pct)), evidenceCount: evN
+    };
+  }
+
+  function flowHTML(mode) {
+    var flow = computeFlow(), wide = mode === 'hub';
+    var h = '<div class="gj-flow' + (wide ? ' gj-flow-wide' : '') + '">';
+    h += '<div class="gj-flow-head"><div class="gj-flow-kicker">' + (flow.finished ? '归档完成' : '当前阶段') + '</div>' +
+      '<div class="gj-flow-title">' + esc(flow.stage.title) + '</div>' +
+      '<div class="gj-flow-bar"><span style="width:' + flow.pct + '%"></span></div>' +
+      '<div class="gj-flow-meta">第 ' + (flow.idx + 1) + ' / ' + flow.total + ' 阶段 · 证据 ' + flow.evidenceCount + ' / 6</div></div>';
+    if (flow.next && flow.next.length) {
+      h += '<div class="gj-flow-next"><div class="gj-flow-label">下一步方向</div><div class="gj-flow-advice">' + esc(flow.advice) + '</div><div class="gj-flow-actions">';
+      for (var i = 0; i < flow.next.length; i++) {
+        var n = flow.next[i];
+        h += '<a class="gj-flow-btn' + (n.primary ? ' primary' : '') + '" href="' + ROOT + n.href + '">' + esc(n.label) + ' →</a>';
+      }
+      h += '</div></div>';
+    }
+    h += '<div class="gj-flow-label">本阶段清单 <span>' + flow.doneCount + ' / ' + flow.items.length + '</span></div><div class="gj-flow-list">';
+    for (var j = 0; j < flow.items.length; j++) {
+      var it = flow.items[j];
+      h += '<div class="gj-flow-item' + (it.done ? ' done' : '') + '"><span class="mk">' + (it.done ? '✓' : '○') + '</span><span>' + esc(it.label) + '</span></div>';
+    }
+    h += '</div>';
+    if (flow.showBranches) {
+      h += '<div class="gj-flow-label" style="margin-top:12px">支线 <span>选做 · 不影响主线通关</span></div><div class="gj-flow-list">';
+      for (var b = 0; b < flow.branches.length; b++) {
+        var br = flow.branches[b];
+        h += '<div class="gj-flow-item' + (br.done ? ' done' : '') + '"><span class="mk">' + (br.done ? '✓' : '○') + '</span><span>' + esc(br.label) + '</span></div>';
+      }
+      h += '</div>';
+    }
+    h += '<div class="gj-flow-label" style="margin-top:12px">全流程阶段</div><div class="gj-flow-steps">';
+    for (var k = 0; k < flow.stages.length; k++) {
+      var cls = (flow.finished || k < flow.idx) ? ' done' : (k === flow.idx ? ' now' : '');
+      h += '<div class="gj-flow-step' + cls + '"><b>' + (k + 1) + '</b><span>' + esc(flow.stages[k].short) + '</span></div>';
+    }
+    h += '</div></div>';
+    return h;
+  }
 
   function refreshHelper() {
     if (!helperBuilt) return;
     var n = document.getElementById('gj-n');
-    var cnt = 0;
-    for (var i = 0; i < S.evidence.length; i++) cnt++;
-    n.textContent = cnt ? cnt + '/6' : '';
+    n.textContent = S.evidence.length ? S.evidence.length + '/6' : '';
     document.getElementById('gj-username').textContent = S.name || '未署名';
+    var nd = document.getElementById('gj-note-dot');
+    if (nd) nd.classList.toggle('hide', !S.unreadNotes);
+    var flow = computeFlow();
+    if (flow.idx !== S.flowStage) {
+      var firstFlow = S.flowStage < 0;
+      S.flowStage = flow.idx; save();
+      if (!firstFlow) toast('归档进度已更新：第 ' + (flow.idx + 1) + ' / ' + flow.total + ' 阶段 · ' + flow.stage.short);
+    }
 
     // 证据
     var ev = '';
@@ -235,53 +423,25 @@
     // 线索
     var nt = '';
     for (var k = S.notes.length - 1; k >= 0; k--) nt += '<div class="gj-note">' + esc(S.notes[k]) + '</div>';
+    if (nt) nt = '<div class="gj-tiny" style="margin-bottom:6px">自动记录了 ' + S.notes.length + ' 条线索，最新的在最上面。</div>' + nt;
     document.getElementById('gj-pane-notes').innerHTML = nt || '<div class="gj-tiny">还没有线索。读到可疑的地方时，会自动记在这里。</div>';
 
-    // 提示
-    var hints = (window.GJ_PAGE && window.GJ_PAGE.hints) || [];
-    var pk = hintKey(), lv = S.hints[pk] || 0, hh = '';
-    if (!hints.length) hh = '<div class="gj-tiny">这一页没有提示。随便点点，或回上一页看看。</div>';
-    else {
-      for (var h = 0; h < hints.length; h++) {
-        if (h < lv) hh += '<div class="gj-hint-lv"><div class="lv">提示 ' + (h + 1) + '</div>' + esc(hints[h]) + '</div>';
-        else if (h === lv) hh += '<div class="gj-hint-lv"><div class="lv">提示 ' + (h + 1) + '（点击揭示）</div><button type="button" class="gj-btn" id="gj-hint-show">显示提示 ' + (h + 1) + '</button></div>';
-        else hh += '<div class="gj-hint-lv locked"><div class="lv">提示 ' + (h + 1) + '</div>先看完上一条。</div>';
-      }
-    }
-    document.getElementById('gj-pane-hint').innerHTML = hh;
-    var hb = document.getElementById('gj-hint-show');
-    if (hb) hb.addEventListener('click', function () { S.hints[pk] = Math.min(hints.length, lv + 1); save(); refreshHelper(); });
-
-    // 进度
-    var f = S.flags || {};
-    function row(label, done, extra) {
-      return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #e8e2d3;font-size:12px"><span>' + esc(label) + '</span><span style="color:' + (done ? '#1b7a3e' : '#999') + ';font-weight:700;white-space:nowrap">' + (done ? '✓ 已完成' : (extra || '未完成')) + '</span></div>';
-    }
-    var stage = !S.name ? '尚未在签到台署名' : (!f.tutorialDone && !f.tutorialSkipped ? '新手引导阶段（可做测试单或跳过）' : (S.ending ? '已达成结局：' + (S.ending === 'found' ? '《这次有人开门》' : S.ending === 'notfound' ? '《确认无异常》' : '《换房入住》') : '正式归档进行中'));
-    var pr = '<div class="gj-tiny" style="margin-bottom:8px">当前阶段：' + esc(stage) + '<br>署名档案员：<b>' + esc(S.name || '未署名') + '</b> · 证据 <b>' + S.evidence.length + ' / 6</b></div>';
-    pr += '<div style="font-weight:700;margin:8px 0 4px;color:#1c3f73">正式工单进度</div>' +
-      row('核心证据收集（6 件自由收集）', S.evidence.length >= 6, S.evidence.length + '/6 件') +
-      row('质询林国栋前三张证据牌', !!(f.chat1 && f.chat2 && f.chat3), [f.chat1, f.chat2, f.chat3].filter(Boolean).length + '/3') +
-      row('分支①：法条质询《未寄出的离职信》', !!f.law44Done) +
-      row('分支②：老陈 03:47 报警更正帖', !!f.chenThreadDone) +
-      row('解封《内部情况说明》第 9–11 页', !!f.reportRestored) +
-      row('公开发布共享档案（真结局）', !!f.sharePublished);
-    pr += '<div style="font-weight:700;margin:12px 0 4px;color:#1c3f73">新手测试单（5 项）</div>' +
-      row('1. 点链接打开旧公告', !!f.tutLink) + row('2. 查看源码找注释线索', !!f.tutSrc) + row('3. 改地址栏拼出备份页', !!f.tutUrl) +
-      row('4. 用临雾搜做一次搜索', !!f.tutSearch) + row('5. 真实网页查消防法条款', !!f.tutExt) +
+    // 进度：阶段任务板
+    var pr = flowHTML('drawer') +
       '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">' +
       '<a class="gj-btn" style="text-decoration:none" href="' + ROOT + 'desk/">档案员工作台</a>' +
       '<a class="gj-btn ghost" style="text-decoration:none" href="' + ROOT + 'desk/workorder/">正式工单</a>' +
-      '<a class="gj-btn ghost" style="text-decoration:none" href="' + ROOT + 'desk/tutorial/">新手测试单</a></div>';
+      '<a class="gj-btn ghost" style="text-decoration:none" href="' + ROOT + 'desk/tutorial/">新手测试单</a></div>' +
+      '<div class="gj-tiny" style="margin-top:8px">阶段清单只提供方向与进度记录，不显示口令或隐藏路径；你可以按任意顺序继续探索。</div>';
     document.getElementById('gj-pane-prog').innerHTML = pr;
-
-    // 工具页注入：若页面有 <script type="application/json" id="gj-digest">，显示已读标记
   }
 
   function ready(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn();
   }
   ready(function () {
+    var seenId = window.GJ_PAGE && window.GJ_PAGE.id;
+    if (seenId && !S.seen[seenId]) { S.seen[seenId] = 1; save(); }
     buildHelper();
     refreshHelper();
   });
@@ -305,6 +465,8 @@
     ROOT: ROOT, state: function () { return S; }, save: save, has: has, setFlag: setFlag, addEvidence: addEvidence, hasEvidence: hasEvidence,
     addNote: addNote, EVIDENCE: EVIDENCE, checkPwd: checkPwd, decrypt: decrypt, norm: norm, toast: toast,
     qs: qs, qsa: qsa, on: on, go: go, requireOa: requireOa, requireName: requireName, setName: setName,
-    show: show, setMsg: setMsg, fmtSub: fmtSub, refreshHelper: refreshHelper, esc: esc, resetState: function () { S = DEFAULT_STATE(); save(); }
+    show: show, setMsg: setMsg, fmtSub: fmtSub, refreshHelper: refreshHelper, esc: esc,
+    getFlow: computeFlow, flowHTML: flowHTML,
+    resetState: function () { S = DEFAULT_STATE(); save(); }
   };
 })();

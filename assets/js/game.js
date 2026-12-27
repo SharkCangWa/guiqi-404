@@ -110,13 +110,22 @@
     if (st) st.innerHTML = badges.map(function (b) {
       return '<span style="font-size:12px;padding:4px 10px;border-radius:14px;background:' + (b[1] ? '#e6f4ea;color:#1e6b3a' : '#eef1f6;color:#4d5b70') + '">' + G.esc(b[0]) + '</span>';
     }).join('');
+    var hf = $('#hub-flow');
+    if (hf && G.flowHTML) hf.innerHTML = G.flowHTML('hub');
     var pg = $('#hub-progress');
     if (pg) {
+      var flow = G.getFlow ? G.getFlow() : null;
       var html = '<div class="small" style="margin-bottom:8px"><b>6 件核心证据</b>（终章锁定归档与质询的底牌，顺序自由）：</div>';
       G.EVIDENCE.forEach(function (e) {
         var has = G.hasEvidence(e.id);
         html += '<div style="font-size:12px;padding:5px 0;border-bottom:1px dashed #e6ebf2;color:' + (has ? '#1e6b3a' : '#8a94a3') + '">' + (has ? '✅ ' : '⬜ ') + G.esc(e.name) + '</div>';
       });
+      if (flow && flow.showBranches) {
+        html += '<div class="small" style="margin:12px 0 4px"><b>支线</b>（选做，不影响主线通关）</div>';
+        flow.branches.forEach(function (b) {
+          html += '<div style="font-size:12px;padding:4px 0;color:' + (b.done ? '#1e6b3a' : '#6b7788') + '">' + (b.done ? '✅ ' : '○ ') + G.esc(b.label) + '</div>';
+        });
+      }
       pg.innerHTML = html;
     }
     var tb = $('#hub-tut-box');
@@ -208,8 +217,8 @@
   handlers['arch-2026'] = function () { };
   handlers['archive-index'] = function () { };
   handlers['mail-inbox'] = function () { };
-  handlers['mail-zheng'] = function () { note('郑雨桐委托的三个“不要”：不要查 403B、不要下载旧记录、不要点“更换登记人”。确认入口在办公后台清理终端。'); };
-  handlers['mail-qin'] = function () { note('秦松柏老师连续 12 年给宋遥的停用邮箱写信；今年退休前最后一封：“你住的那间房，到底叫什么名字？”'); };
+  handlers['mail-zheng'] = function () { flag('mailZhengRead'); note('郑雨桐委托的三个“不要”：不要查 403B、不要下载旧记录、不要点“更换登记人”。确认入口在办公后台清理终端。'); };
+  handlers['mail-qin'] = function () { flag('mailQinRead'); note('秦松柏老师连续 12 年给宋遥的停用邮箱写信；今年退休前最后一封：“你住的那间房，到底叫什么名字？”'); };
   handlers['mail-song'] = function () {
     function open() {
       G.show('#song-lock', false); G.show('#song-body', true); G.show('#song-show', false);
