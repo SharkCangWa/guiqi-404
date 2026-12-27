@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 归栖旅馆旧站 · 临雾县云舟网络工作室 2014-03 配置：旧版播放器跨域读取用（已停用） -->
+<!DOCTYPE cross-domain-policy SYSTEM "http://www.adobe.com/xml/dtds/cross-domain-policy.dtd">
+<cross-domain-policy>
+  <site-control permitted-cross-domain-policies="master-only"/>
+  <allow-access-from domain="guiqi-hotel.linwu.local" secure="false"/>
+  <allow-access-from domain="www.guiqi-hotel.linwu.local" secure="false"/>
+  <allow-access-from domain="*.linwu.local" secure="false"/>
+</cross-domain-policy>
