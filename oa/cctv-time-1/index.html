@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>消控监控回放 · 多机位同步 · 归栖旅馆 OA</title>
+<meta name="description" content="">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="shortcut icon" href="../../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/main.css">
+
+</head>
+<body class="site-oa" data-page="oa-cctv-time">
+<div class="oa-top"><div class="wrap"><a href="../" class="brand" style="color:#fff">归栖旅馆 · 办公协同系统 OA</a><span class="who">当前登录：林国栋（前台 0414）· 夜班 ｜ <a href="../../desk/" style="color:#9fc3ff">回档案员中枢工作台</a></span></div></div><div class="oa-layout"><aside class="oa-side" id="oa-side"><button type="button" class="oa-nav-toggle" id="oa-nav-toggle" aria-expanded="false" aria-controls="oa-nav-links"><span>☰ 功能导航</span><span class="oa-nav-cur">消控监控回放</span></button><div class="oa-nav-links" id="oa-nav-links"><div class="grp">日常运营</div><a href="../" class="">工作台</a><a href="../pms/" class="">房态管理 PMS</a><a href="../handover/" class="">交接班日志</a><a href="../patrol/" class="">巡检系统</a><div class="grp">2014-10 归档资料</div><a href="../maintenance/" class="">维修工单 WX-07</a><a href="../access/" class="">门禁导出包</a><a href="../cctv/" class="on">消控监控回放</a><a href="../pabx/" class="">话务交换机详单</a><a href="../tapes/" class="">前台磁带录音柜</a><a href="../chat/" class="">与前台 0414 的旧聊天</a><a href="../records/" class="">“10·4”事故说明</a><a href="../restore/" class="">残页拼合台</a><div class="grp">下线</div><a href="../cleanup/" class="">清理终端 CLEANUP_404</a></div></aside><main class="oa-main"><h1>消控监控回放 · 多机位同步</h1><div class="sub">标准时刻 03:41:20 · 四层东走廊 CAM-405 与西走廊中段 CAM-403 · 只读</div><div class="oa-panel">
+        <h2>多机位同步回放（选择标准时刻）</h2>
+        <div class="oa-toolbar" id="cctv-times"><a class="btn ghost tbtn" style="padding:4px 10px;font-size:12px;text-decoration:none" data-i="0" href="../cctv-time-0/">标准 03:40:05</a><a class="btn ghost tbtn on" style="padding:4px 10px;font-size:12px;text-decoration:none" data-i="1" href="./">标准 03:41:20</a><a class="btn ghost tbtn" style="padding:4px 10px;font-size:12px;text-decoration:none" data-i="2" href="../cctv-time-2/">标准 03:46:50</a><a class="btn ghost tbtn" style="padding:4px 10px;font-size:12px;text-decoration:none" data-i="3" href="../cctv-time-3/">标准 03:47:05</a><a class="btn ghost tbtn" style="padding:4px 10px;font-size:12px;text-decoration:none" data-i="4" href="../cctv-time-4/">标准 03:52:40</a><a class="btn ghost tbtn" style="padding:4px 10px;font-size:12px;text-decoration:none" data-i="5" href="../cctv-time-5/">标准 03:53:10</a></div>
+        <div class="oa-cctv">
+          <div class="cam-row">
+            <div class="cam-box"><img id="cam405-img" src="../../assets/img/mon405_1.jpg" alt="CAM-405 四层东走廊"><div class="osd" id="cam405-osd">CAM-405  03:41:20</div></div>
+            <div class="cam-box"><img id="cam403-img" src="../../assets/img/mon403_1.jpg" alt="CAM-403 四层西走廊中段"><div class="osd" id="cam403-osd">CAM-403  03:34:20</div></div>
+          </div>
+          <p class="small" id="cam-note" style="color:#9fe3b0;margin:8px 0 0">两路画面所选“标准时刻”相同。注意画面左上角 OSD 时钟。</p>
+        </div>
+      </div>
+      <div class="oa-panel" id="calib-box">
+        <h2>多机位时间校准</h2>
+        <p class="small">对比两路 OSD：同一时刻，CAM-403 的时钟与 CAM-405（标准时间）相差多少？将 CAM-403 调快多少分钟才能对齐？</p>
+        <label class="small">CAM-403 时钟补偿：+<input class="field" id="sync-input" style="width:70px" inputmode="numeric" placeholder="分钟" maxlength="3"></label>
+        <button type="button" class="btn" id="sync-btn">应用补偿</button>
+        <div class="msg" id="sync-msg"></div>
+      </div>
+      <p class="small"><a href="../cctv-channels/">进入通道管理 →</a></p></main><div class="oa-status">当前模块：酒店综合办公 PMS · 归档只读模式 ｜ 客户端版本 V4.2.1（2013-11 最后更新） ｜ 推荐 IE8 浏览器 · 分辨率 1280×800</div></div>
+
+<script>window.GJ_PAGE={"id":"oa-cctv-time"};</script>
+
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/game.js"></script>
+
+</body>
+</html>

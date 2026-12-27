@@ -389,12 +389,12 @@
 
       if (!list.length) {
         if (tab === 'news' && all.length) {
-          h += '<div class="sr-nores-tab">「新闻」频道没有找到与「' + G.esc(term) + '」相关的旧闻，但在「网页」频道找到了 ' + all.length + ' 条相关页面。<a href="javascript:void(0)" class="sr-switch-web" id="sr-to-web">切换到「网页」频道查看 →</a></div>';
+          h += '<div class="sr-nores-tab">「新闻」频道没有找到与「' + G.esc(term) + '」相关的旧闻，但在「网页」频道找到了 ' + all.length + ' 条相关页面。<a href="?q=' + encodeURIComponent(term) + '&amp;t=web" class="sr-switch-web" id="sr-to-web">切换到「网页」频道查看 →</a></div>';
         } else {
           h += '<div class="sr-empty"><p>抱歉，<b>没有找到</b>与「' + G.esc(term) + '」相关的本地镜像网页。</p>' +
             '<p class="small muted">请检查输入的关键词是否有错别字，或减少一个词后再试。</p>' +
             '<div class="sr-try"><div style="margin-bottom:8px">大家都在搜：</div>' +
-            '<a href="javascript:void(0)" class="sq">云栖山红叶</a><a href="javascript:void(0)" class="sq">柑橘</a><a href="javascript:void(0)" class="sq">广场舞</a><a href="javascript:void(0)" class="sq">美食</a><a href="javascript:void(0)" class="sq">消防</a>' +
+            '<a href="?q=云栖山红叶" class="sq">云栖山红叶</a><a href="?q=柑橘" class="sq">柑橘</a><a href="?q=广场舞" class="sq">广场舞</a><a href="?q=美食" class="sq">美食</a><a href="?q=消防" class="sq">消防</a>' +
             '<div class="small muted" style="margin-top:12px">也可以按目录慢慢逛：<a href="' + G.ROOT + 'hotel/">归栖旅馆官网</a> · <a href="' + G.ROOT + 'bbs/">临雾生活网</a> · <a href="' + G.ROOT + 'archive/">网页时光机</a> · <a href="' + G.ROOT + 'desk/">档案员工作台</a></div></div></div>';
         }
       } else {
@@ -408,77 +408,31 @@
         h += '<div class="sr-stat">找到相关网页约 ' + approx.toLocaleString('en-US') + ' 个，用时 ' + sec + ' 秒 <span class="sr-honest">（本地镜像收录 ' + inN + ' 条' + (extN ? '、外部收录网页 ' + extN + ' 条' : '') + '，均可直接点开' + extraNote + '）</span></div>';
         h += list.map(function (it) { return itemHtml(it, term); }).join('');
         var rels = relatedTerms(term);
-        h += '<div class="sr-rel"><b>相关搜索：</b><div class="sr-rel-grid">' + rels.map(function (r) { return '<a class="sq" href="javascript:void(0)">' + r + '</a>'; }).join('') + '</div></div>';
+        h += '<div class="sr-rel"><b>相关搜索：</b><div class="sr-rel-grid">' + rels.map(function (r) { return '<a class="sq" href="?q=' + encodeURIComponent(r) + '">' + r + '</a>'; }).join('') + '</div></div>';
       }
       out.innerHTML = h;
-      var sw = $('#sr-to-web');
-      if (sw) on(sw, 'click', function () { setTab('web'); });
     }
 
     function renderHome() {
       var homeItems = IDX.filter(function (it) {
         return ['news/citrus-festival/', 'news/square-dance/', 'news/local-food/', 'news/hotel-training/', 'news/fire-community/'].indexOf(it.u) >= 0;
       });
-      out.innerHTML = '<div class="sr-home-hd"><span>本地旧闻与生活资讯 · 随便看看</span><a href="javascript:void(0)" class="sr-go-news">进入「新闻」频道 →</a></div>' +
+      out.innerHTML = '<div class="sr-home-hd"><span>本地旧闻与生活资讯 · 随便看看</span><a href="?t=news" class="sr-go-news">进入「新闻」频道 →</a></div>' +
         homeItems.map(function (it) { return itemHtml(it, ''); }).join('') +
         '<div class="sr-home-foot small muted">以上为本地旧闻示例。可输入关键词查询本地网页与旧闻。</div>';
-      var gn = $('.sr-go-news');
-      if (gn) on(gn, 'click', function () { setTab('news'); });
     }
 
-    function syncUrl(term) {
-      try {
-        var url = location.pathname;
-        var params = [];
-        if (term) params.push('q=' + encodeURIComponent(term));
-        if (tab !== 'web') params.push('t=' + tab);
-        if (params.length) url += '?' + params.join('&');
-        history.replaceState(null, '', url);
-      } catch (e) { }
-    }
-
-    function doSearch(term, fromUser) {
+    function doSearch(term) {
       term = (term || '').trim();
       q.value = term;
-      if (!S.flags.tutSearch) { flag('tutSearch'); G.toast('✓ 新手测试第 4 步已记录：完成一次站内搜索。'); }
-      syncUrl(term);
+      if (term && !S.flags.tutSearch) { flag('tutSearch'); G.toast('✓ 新手测试第 4 步已记录：完成一次站内搜索。'); }
       render(term);
     }
-
-    function setTab(t) {
-      tab = (t === 'news') ? 'news' : 'web';
-      syncUrl(q.value.trim());
-      render(q.value.trim());
-    }
-
-    on($('#search-form'), 'submit', function (e) { e.preventDefault(); doSearch(q.value, true); });
     
-    on(document, 'click', function (e) {
-      var t = e.target;
-      while (t && t !== document && !(t.classList && t.classList.contains('sq'))) t = t.parentNode;
-      if (t && t.classList && t.classList.contains('sq')) {
-        e.preventDefault();
-        var term = t.getAttribute('data-q') || t.textContent;
-        doSearch(term, true);
-      }
-    });
-    $$('.sch-tab').forEach(function (a) {
-      on(a, 'click', function (e) { e.preventDefault(); setTab(a.getAttribute('data-t')); });
-    });
-
-    var initQ = '';
-    try { initQ = new URLSearchParams(location.search).get('q') || ''; } catch (e) { }
-    if (initQ) doSearch(initQ, false);
+    var curQ = '';
+    try { curQ = new URLSearchParams(location.search).get('q') || ''; } catch (e) { }
+    if (curQ) doSearch(curQ);
     else { setTabs(); renderHome(); }
-    window.addEventListener('pageshow', function (ev) {
-      if (!ev.persisted) return;
-      var u; try { u = new URLSearchParams(location.search); } catch (e) { return; }
-      var qq = u.get('q') || '';
-      tab = u.get('t') === 'news' ? 'news' : 'web';
-      q.value = qq;
-      if (qq) render(qq); else { setTabs(); renderHome(); }
-      setTabs();
-    });
   };
   
   handlers['oa-login'] = function () {
@@ -512,15 +466,6 @@
         var gap = $('#pms-gap'); if (gap) { gap.className = 'pms-room ghost'; gap.innerHTML = '<b>404</b>已入住'; gap.title = '404 · 长包'; }
       }
     }
-    var chk = $('#pms-merged');
-    if (S.flags.saw403B) { chk.checked = true; G.show('#pms-merged-box', true); }
-    chk.addEventListener('change', function () {
-      G.show('#pms-merged-box', this.checked);
-      if (this.checked) {
-        flag('saw403B');
-        note('PMS 别名：403B（物理门号 404），住客宋遥，房卡 C404，2014-09-29 入住；打印房号被列宽截断成 403；2014-10-04 22:16 合并入 403，10-05 02:40 隐藏。');
-      }
-    });
     on('#pms-checkout', 'click', function () { G.setMsg('#pms-msg', '系统提示：404 房不在可退房列表内。房态由账本自动维护，无法人工退房。', false); });
     on('#pms-swap', 'click', function () {
       var nm = S.name || '档案员';
@@ -536,208 +481,204 @@
     update();
   });
 
-  handlers['oa-maintenance'] = oaPage(function () {
-    function showWx(which) {
-      var v1 = which === 'v1';
-      G.show('#wx-box-v1', v1); G.show('#wx-box-v3', !v1); G.show('#wx-msg', false);
-      var b1 = $('#btn-wx-v1'), b3 = $('#btn-wx-v3');
-      if (b1) { b1.classList.toggle('on', v1); b1.setAttribute('aria-pressed', v1 ? 'true' : 'false'); }
-      if (b3) { b3.classList.toggle('on', !v1); b3.setAttribute('aria-pressed', !v1 ? 'true' : 'false'); }
+  handlers['oa-pms-admin'] = oaPage(function () {
+    if (!S.flags.saw403B) {
+      flag('saw403B');
+      note('PMS 别名：403B（物理门号 404），住客宋遥，房卡 C404，2014-09-29 入住；打印房号被列宽截断成 403；2014-10-04 22:16 合并入 403，10-05 02:40 隐藏。');
     }
-    on('#btn-wx-v1', 'click', function () {
-      showWx('v1');
-      if (!S.flags.gotWx) {
-        flag('gotWx'); G.addEvidence('e1');
-        note('WX-20141003-07 v1：LK-400 门禁联动、四层新风消防停机两项测试未通过；郑世昌批示“节后换，先顶住”。');
-      }
-    });
-    on('#btn-wx-v3', 'click', function () { showWx('v3'); });
+  });
+
+  handlers['oa-maintenance'] = oaPage(function () { });
+
+  handlers['oa-maintenance-v1'] = oaPage(function () {
+    if (!S.flags.gotWx) {
+      flag('gotWx'); G.addEvidence('e1');
+      note('WX-20141003-07 v1：LK-400 门禁联动、四层新风消防停机两项测试未通过；郑世昌批示“节后换，先顶住”。');
+    }
   });
 
   handlers['oa-handover'] = oaPage(function () {
-    note('交接本：403B 打印显示 403（列宽截断）；备份 ZIP 按开业日期旧例；CAM-403 慢 7 分钟、CAM-405 准；CH04 报停用仍在通道管理；消控调阅与巡检检验卡有关；分机录音磁带按 10 分钟分卷。');
+    note('交接本：403B 打印显示 403（列宽截断）；备份 ZIP 沿用开业批文日期；CAM-403 慢 7 分钟、CAM-405 准；CH04 报停用仍在通道管理；消控调阅与巡检检验卡有关；分机录音磁带按 10 分钟分卷。');
   });
 
   handlers['oa-patrol'] = oaPage(function () {
-    var PLATE_HTML = '<img src="' + G.ROOT + 'assets/img/patrol-plate.jpg" alt="灰色铁门上的防火门闭门器检验卡特写" style="border:1px solid #b02020;max-width:640px;width:100%">' +
-      '<div class="blue-note">检验卡上的红字被老赵用透明胶带贴了一道，压得平平的：<b>“联动维保临时测试码（四位）”后面跟着一组红色数字</b>，旁边一行小字“仅限消控 NVR 临时调阅”。<br>下方圆珠笔写着：「别挪箱子，关门麻烦！——老赵」</div>';
-    function reveal() {
-      $('#patrol-img').src = G.ROOT + 'assets/img/patrol-plate.jpg';
-      var box = $('#patrol-plate');
-      if (!box.dataset.built) { box.innerHTML = PLATE_HTML; box.dataset.built = '1'; }
-      G.show(box, true);
-      if (!S.flags.movedBox) {
-        flag('movedBox'); flag('gotCctvCode');
-        note('四层西防火门闭门器检验卡：记下了“联动维保临时测试码（四位）”与“闭门器弹簧失效，暂用灭火器箱顶门”。该测试码与消控 NVR 临时调阅有关。');
-      }
+    if (!S.flags.movedBox) note('巡检留档：四层西防火门被灭火器箱顶住，门上有闭门器检验卡。点进详情可查看检验卡特写。');
+  });
+
+  handlers['oa-patrol-plate'] = oaPage(function () {
+    if (!S.flags.movedBox) {
+      flag('movedBox'); flag('gotCctvCode');
+      note('四层西防火门闭门器检验卡：记下了“联动维保临时测试码（四位）”与“闭门器弹簧失效，暂用灭火器箱顶门”。该测试码与消控 NVR 临时调阅有关。');
     }
-    on('#patrol-btn', 'click', reveal);
-    if (S.flags.movedBox) reveal();
   });
 
   handlers['oa-access'] = oaPage(function () {
+    if (S.flags.gotAccess) {
+      var rp = $('#zip-reopen'); if (rp) rp.innerHTML = '已解压过，可直接 <a href="access-csv.html">打开 access_20141003.csv</a>；也可以重新输入口令。';
+    }
     function unlock() {
       var pwd = $('#zip-pwd').value;
       if (!pwd) { G.setMsg('#zip-msg', '请输入口令。', false); return; }
       G.checkPwd(pwd, 'zip').then(function (ok) {
-        if (!ok) { G.setMsg('#zip-msg', '解压失败：口令错误。', false); return null; }
+        if (!ok) { G.setMsg('#zip-msg', '解包失败，口令错误。', false); return null; }
         return G.decrypt(window.__ENC.accessHtml, pwd).then(function (html) {
-          $('#zip-result').innerHTML = html; G.show('#zip-result', true);
-          G.setMsg('#zip-msg', '解压成功：access_20141003.csv（7 条记录 + 运维注释）。已同步作为证据 ② 归档。', true);
+          try { sessionStorage.setItem('gq_access_html', html); } catch (e) { }
+          G.setMsg('#zip-msg', '解压成功：access_20141003.csv（7 条记录 + 运维注释）。正在打开表格…', true);
           if (!S.flags.gotAccess) {
             flag('gotAccess'); G.addEvidence('e2');
             note('门禁原始日志：C404 于 23:41:07 进物理门 404；03:41:20 内侧把手开门 6120ms；03:53:10 再开 4000ms；03:53:14 关上。门内侧可正常开启，不是断电锁死。');
           }
+          location.href = G.ROOT + 'oa/access-csv/';
         });
-      }).catch(function () { G.setMsg('#zip-msg', '解压失败，请重试。', false); });
+      }).catch(function () { G.setMsg('#zip-msg', '解包失败，请重试。', false); });
     }
     on('#zip-btn', 'click', unlock);
     var i = $('#zip-pwd'); if (i) i.addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
-    if (S.flags.gotAccess) G.setMsg('#zip-msg', '已解压过，重新输入口令可再次查看。', true);
   });
 
-  handlers['oa-cctv'] = oaPage(function () {
-    var CAM = window.__CAM || { times: [], f405: [], f403: [], ch04: [] };
-  CAM.f405 = (CAM.f405 || []).map(assetUrl); CAM.f403 = (CAM.f403 || []).map(assetUrl); CAM.ch04 = (CAM.ch04 || []).map(assetUrl);
-    if (!CAM.times.length) return;
-    var curIdx = 3; 
-    function pad(n) { return ('0' + n).slice(-2); }
-    function shift(t, min) {
-      var p = t.split(':').map(Number), sec = p[0] * 3600 + p[1] * 60 + p[2] + min * 60;
-      sec = ((sec % 86400) + 86400) % 86400;
-      return pad(Math.floor(sec / 3600)) + ':' + pad(Math.floor(sec / 60) % 60) + ':' + pad(sec % 60);
-    }
-    function renderTime() {
-      $$('.tbtn').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === curIdx); });
-      var t = CAM.times[curIdx];
-      $('#cam405-img').src = CAM.f405[curIdx]; $('#cam403-img').src = CAM.f403[curIdx];
-      $('#cam405-osd').textContent = 'CAM-405  ' + t;
-      $('#cam403-osd').textContent = 'CAM-403  ' + shift(t, -7);
-    }
-    function buildTimes() {
-      var box = $('#cctv-times'); box.innerHTML = '';
-      CAM.times.forEach(function (t, i) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost tbtn';
-        b.dataset.i = i; b.style.padding = '4px 10px'; b.style.fontSize = '12px'; b.textContent = '标准 ' + t;
-        b.addEventListener('click', function () { curIdx = i; renderTime(); });
-        box.appendChild(b);
-      });
-    }
-    var CH04_CAPS = [
-      ['03:48:12', '消防员抵达四层西走廊，走廊已充满烟。'],
-      ['03:52:40', '林国栋抬手指向 403 方向；消防员从他身边走向 403。'],
-      ['03:53:10', '灰色铁门的门缝自内向外被推开一道亮光，4 秒后又合上。'],
-      ['04:04:19', '门缝处不再有动静；门上贴着一张测绘硫酸纸，纸上画着门和墙。']
-    ];
-    function renderCh04() {
-      var strip = $('#ch04-strip');
-      if (strip && !strip.dataset.built) {
-        strip.innerHTML = CAM.ch04.map(function (src, i) {
-          return '<figure><img src="' + src + '" alt="CH04 关键帧：' + CH04_CAPS[i][1] + '"><figcaption>CH04 · ' + CH04_CAPS[i][0] + ' · ' + CH04_CAPS[i][1] + '</figcaption></figure>';
-        }).join('');
-        strip.dataset.built = '1';
-      }
-      G.show('#ch04-box', true);
-      G.show('#chadm-box', true);
-      $('#ch-disabled').checked = true;
-      G.show('#ch04-row', true);
-    }
-    function showUnlocked() {
-      G.show('#cctv-gate', false); G.show('#cctv-main', true);
-      buildTimes(); renderTime();
-      G.show('#calib-box', true);
-      G.show('#chadm-box', true);
-      if (S.flags.calibrated) { G.show('#gap-box', true); G.show('#calib-box', false); }
-      if (S.flags.got1004) G.show('#gap-result', true);
-      if (S.flags.ch04Unlocked) renderCh04();
-    }
+  handlers['oa-access-csv'] = oaPage(function () {
+    var box = $('#zip-result');
+    var cached = '';
+    try { cached = sessionStorage.getItem('gq_access_html') || ''; } catch (e) { }
+    if (cached) { box.innerHTML = cached; return; }
+    box.innerHTML = '<p class="small muted">解包缓存已失效，请返回 <a href="access.html">门禁导出包</a> 重新输入口令解包。</p>';
+  });
+
+handlers['oa-cctv'] = oaPage(function () {
+    if (!document.querySelector('#cctv-gate')) return;
+    if (S.flags.cctvUnlocked) { location.replace(G.ROOT + 'oa/cctv-time-3/'); return; }
     function tryCode() {
       var v = $('#cctv-code').value;
       G.checkPwd(v, 'cctv').then(function (ok) {
-        if (ok) { flag('cctvUnlocked'); note('消控 NVR 调阅口令校验通过（巡检检验卡上的四位测试码），进入监控回放。'); showUnlocked(); }
+        if (ok) {
+          flag('cctvUnlocked');
+          note('消控 NVR 调阅口令校验通过（巡检检验卡上的四位测试码），进入监控回放。');
+          location.href = G.ROOT + 'oa/cctv-time-3/';
+        }
         else G.setMsg('#cctv-msg', '调阅口令错误。', false);
       });
     }
     on('#cctv-btn', 'click', tryCode);
     var ci = $('#cctv-code'); if (ci) ci.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryCode(); });
-    if (S.flags.cctvUnlocked) showUnlocked();
+  });
 
+  function cctvGuard() {
+    if (!G.requireOa()) return false;
+    if (!S.flags.cctvUnlocked) { location.replace(G.ROOT + 'oa/cctv/'); return false; }
+    return true;
+  }
+
+  handlers['oa-cctv-time'] = function () {
+    if (!cctvGuard()) return;
+    if (S.flags.calibrated) { location.replace(G.ROOT + 'oa/cctv-blind/'); return; }
     on('#sync-btn', 'click', function () {
       var v = parseInt(($('#sync-input').value || '').replace(/[^0-9]/g, ''), 10);
       if (v === 7) {
         flag('calibrated');
-        G.setMsg('#sync-msg', '补偿 +7 分钟已应用：CAM-403 已与标准时间对齐。覆盖图已刷新。', true);
-        G.show('#gap-box', true);
+        G.setMsg('#sync-msg', '补偿 +7 分钟已应用：CAM-403 已与标准时间对齐。正在刷新机位覆盖图…', true);
         note('CAM-403 时钟慢 7 分钟（标准 03:47:05 时它显示 03:40:05）；补偿 +7 后对齐，露出四层西走廊尽头约 3 米的盲区。');
-        setTimeout(function () { G.show('#calib-box', false); }, 700);
+        location.href = G.ROOT + 'oa/cctv-blind/';
       } else {
         G.setMsg('#sync-msg', '补偿值不对。', false);
       }
     });
-    var gz = $('.gapzone');
-    if (gz) {
-      var revealGap = function () {
-        var gr = $('#gap-result');
-        if (!gr.dataset.built) {
-          gr.innerHTML = '<img src="' + G.ROOT + 'assets/img/door-gap-note.jpg" alt="门缝特写：门缝下塞着一张纸角，顶部有一行淡铅笔痕 404" style="max-width:560px;width:100%;border:1px solid #cfd8e3">' +
-            '<div class="blue-note">门缝里塞着一张纸角，上面手写着四个数字（就是 CH04 的恢复口令）。旁边一行小字：“看图，别读屏。” 门框侧沿还有一道淡铅笔痕：<b>404</b>。</div>';
-          gr.dataset.built = '1';
-        }
-        G.show(gr, true);
-        if (!S.flags.got1004) { flag('got1004'); note('盲区（门缝特写）：门缝下纸角手写四位数字，“看图，别读屏”；门框侧沿淡铅笔痕 404。该数字与 CH04 恢复调阅有关。'); }
-      };
-      gz.addEventListener('click', revealGap);
-      gz.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); revealGap(); }
-      });
+    var si = $('#sync-input');
+    if (si) si.addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#sync-btn').click(); });
+  };
+
+  handlers['oa-cctv-blind'] = function () {
+    if (!cctvGuard()) return;
+    if (!S.flags.calibrated) { location.replace(G.ROOT + 'oa/cctv-time-3/'); }
+  };
+
+  handlers['oa-cctv-gap-note'] = function () {
+    if (!cctvGuard()) return;
+    if (!S.flags.calibrated) { location.replace(G.ROOT + 'oa/cctv-time-3/'); return; }
+    if (!S.flags.got1004) {
+      flag('got1004');
+      note('盲区（门缝特写）：门缝下纸角手写四位数字，“看图，别读屏”；门框侧沿淡铅笔痕 404。该数字与 CH04 恢复调阅有关。');
     }
-    on('#ch-disabled', 'change', function () { G.show('#ch04-row', this.checked); });
-    on('#ch04-btn', 'click', function () {
+  };
+
+  handlers['oa-cctv-channels'] = function () { cctvGuard(); };
+
+  handlers['oa-cctv-channels-all'] = function () {
+    if (!cctvGuard()) return;
+    if (S.flags.ch04Unlocked) { location.replace(G.ROOT + 'oa/cctv-ch04/'); return; }
+    function tryCh04() {
       var v = $('#ch04-input').value;
       G.checkPwd(v, 'ch04').then(function (ok) {
-        if (ok) { flag('ch04Unlocked'); note('输入门缝纸角上的四位手写数字，CH04（走廊尽头·门内视角）通道已恢复。'); G.setMsg('#ch04-msg', '恢复成功：CH04 通道已恢复调阅。', true); renderCh04(); }
-        else G.setMsg('#ch04-msg', '口令错误。', false);
+        if (ok) {
+          flag('ch04Unlocked');
+          note('输入门缝纸角上的四位手写数字，CH04（走廊尽头·门内视角）通道已恢复。');
+          G.setMsg('#ch04-msg', '恢复成功：CH04 通道已恢复调阅。', true);
+          location.href = G.ROOT + 'oa/cctv-ch04/';
+        } else G.setMsg('#ch04-msg', '口令错误。', false);
       });
-    });
+    }
+    on('#ch04-btn', 'click', tryCh04);
+    var ci = $('#ch04-input'); if (ci) ci.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryCh04(); });
+  };
+
+  handlers['oa-cctv-ch04'] = function () {
+    if (!cctvGuard()) return;
+    if (!S.flags.ch04Unlocked) { location.replace(G.ROOT + 'oa/cctv-channels-all/'); return; }
     on('#ch04-save', 'click', function () {
       if (!S.flags.sawCh04) {
         flag('sawCh04'); G.addEvidence('e3');
         note('CH04 关键帧（03:48:12 / 03:52:40 / 03:53:10 / 04:04:19）：消防员被林国栋指向 403；03:53:10 门缝亮了一瞬；04:04:19 后门后再无动静。');
       }
+      G.setMsg('#ch04-msg', '关键帧组已归档为证据 ③。', true);
     });
+  };
+
+handlers['oa-pabx'] = oaPage(function () {
+    if (!S.flags.gotPabx) note('话务详单：选择分机号查询；若查到 404 的主叫记录，可据主叫时间去磁带柜找对应 10 分钟分卷。');
   });
 
-  handlers['oa-pabx'] = oaPage(function () {
+  handlers['oa-pabx-results'] = oaPage(function () {
     var P = window.__PABX || [];
-    function render() {
-      var sel = $('#pabx-filter'), v = sel.value, out = $('#pabx-out');
-      if (!v) { out.innerHTML = ''; G.show('#pabx-take-box', false); return; }
-      var rows;
-      if (v === '404') rows = P.filter(function (r) { return r[1] === '404'; });
-      else if (v === '0') rows = P.filter(function (r) { return r[1] === '前台' || r[2] === '0'; });
-      else rows = P.filter(function (r) { return r[1] === v; });
-      if (!rows.length) { out.innerHTML = '<p class="small muted">分机 ' + G.esc(v) + ' 在该时段没有通话记录。</p>'; G.show('#pabx-take-box', false); return; }
-      var html = '<table class="oa-table"><tr><th>时间</th><th>主叫分机</th><th>被叫</th><th>通话时长</th><th>接听/转接</th><th>备注</th></tr>';
-      rows.forEach(function (r) {
-        html += '<tr class="' + (r[1] === '404' ? 'hl' : '') + '"><td>' + r[0] + '</td><td><b>' + r[1] + '</b></td><td>' + r[2] + '</td><td><b>' + r[3] + '</b></td><td>' + r[4] + '</td><td>' + r[5] + '</td></tr>';
-      });
-      html += '</table>';
-      if (v === '404') html += '<p class="small" style="margin-top:8px">📌 唯一记录：<b>2014-10-04 03:43:40，主叫分机 404 → 被叫 0（前台），通话时长 01:24（84 秒），0414 接听</b>。按交接本第 7 条：去磁带柜找这段主叫时间所属的 10 分钟分卷。</p>';
-      out.innerHTML = html;
-      G.show('#pabx-take-box', v === '404');
-    }
-    on('#pabx-filter', 'change', render);
-    if (S.flags.gotPabx) { $('#pabx-filter').value = '404'; render(); }
+    var out = $('#pabx-out'); if (!out) return;
+    var v = '';
+    try { v = (new URLSearchParams(location.search).get('ext') || '').trim(); } catch (e) { }
+    if (!v) { out.innerHTML = '<p class="small muted">未选择分机号。请返回 <a href="pabx.html">按分机筛选</a>。</p>'; return; }
+    var rows;
+    if (v === '404') rows = P.filter(function (r) { return r[1] === '404'; });
+    else if (v === '0') rows = P.filter(function (r) { return r[1] === '前台' || r[2] === '0'; });
+    else rows = P.filter(function (r) { return r[1] === v; });
+    if (!rows.length) { out.innerHTML = '<p class="small muted">分机 ' + G.esc(v) + ' 在该时段没有通话记录。</p>'; G.show('#pabx-take-box', false); return; }
+    var html = '<p class="small">筛选：分机 <b>' + G.esc(v) + '</b></p><table class="oa-table"><tr><th>时间</th><th>主叫分机</th><th>被叫</th><th>通话时长</th><th>接听/转接</th><th>备注</th></tr>';
+    rows.forEach(function (r) {
+      html += '<tr class="' + (r[1] === '404' ? 'hl' : '') + '"><td>' + r[0] + '</td><td><b>' + r[1] + '</b></td><td>' + r[2] + '</td><td><b>' + r[3] + '</b></td><td>' + r[4] + '</td><td>' + r[5] + '</td></tr>';
+    });
+    html += '</table>';
+    if (v === '404') html += '<p class="small" style="margin-top:8px">📌 唯一记录：<b>2014-10-04 03:43:40，主叫分机 404 → 被叫 0（前台），通话时长 01:24（84 秒），0414 接听</b>。按交接本第 7 条：去磁带柜找这段主叫时间所属的 10 分钟分卷。</p>';
+    out.innerHTML = html;
+    G.show('#pabx-take-box', v === '404');
     on('#pabx-take', 'click', function () {
       if (!S.flags.gotPabx) {
         flag('gotPabx'); G.addEvidence('e4');
         note('话务详单：2014-10-04 03:43:40 分机 404 → 前台 0，通话 01:24（84 秒），0414 接听。对应磁带 TAPE-B（0340–0350）。');
       }
+      this.disabled = true; this.textContent = '已收录为证据 ④';
+      if (!$('#pabx-take-next')) {
+        var p = document.createElement('p'); p.id = 'pabx-take-next'; p.className = 'small';
+        p.innerHTML = '→ 去 <a href="tapes.html">前台磁带录音柜</a> 找 03:43:40 所属时段。';
+        $('#pabx-take-box').appendChild(p);
+      }
     });
+    if (S.flags.gotPabx) { var b = $('#pabx-take'); if (b) { b.disabled = true; b.textContent = '已收录为证据 ④'; } }
   });
 
   handlers['oa-tapes'] = oaPage(function () {
-    var player = $('#tape-player');
+    if (!S.flags.heardCall) note('磁带柜：8 盘磁带按时段分卷（0300–0310 …）。先查话务详单确认主叫时间，再选对应磁带。');
+  });
+
+  handlers['oa-tapes-play'] = function () {
+    if (!G.requireOa()) return;
+    var player = $('#tape-player'); if (!player) return;
+    var t = '';
+    try { t = (new URLSearchParams(location.search).get('tape') || '').trim().toUpperCase(); } catch (e) { }
     function renderB() {
       var T = window.__TAPE_B, subsHtml = '';
       T.sub.forEach(function (s, i) {
@@ -754,74 +695,99 @@
           flag('heardCall'); flag('gotTape'); G.addEvidence('e5');
           note('TAPE-B 录音（01:24）：宋遥报出“是 404，不是 403……门口那个布草架，挪开就是 404”；林国栋答应去挪；最后 11 秒只有忙音和一句“我想回家”。');
         }
+        G.setMsg('#tape-msg', '已归档为证据 ⑤。', true);
       }
       au.addEventListener('timeupdate', function () {
-        var t = au.currentTime, cur = -1;
-        for (var i = 0; i < T.sub.length; i++) { if (t >= T.sub[i].t) cur = i; else break; }
+        var tcur = au.currentTime, cur = -1;
+        for (var i = 0; i < T.sub.length; i++) { if (tcur >= T.sub[i].t) cur = i; else break; }
         ps.forEach(function (p, i) { p.classList.toggle('on', i === cur); });
         if (cur >= 0 && ps[cur] && box) { if (ps[cur].offsetTop > box.scrollTop + box.clientHeight - 60) box.scrollTop = ps[cur].offsetTop - 60; }
       });
       au.addEventListener('ended', finish);
       on('#tape-done', 'click', finish);
     }
-    function loadTape(t) {
-      $$('.tape').forEach(function (el) { el.classList.toggle('on', el.dataset.tape === t); });
-      G.show(player, true);
-      if (t !== 'B') {
-        var info = {
-          A: 'TAPE-A（0300–0310）：只有总机交接的拨测音——“喂，喂，四楼西头”——然后是一段沙沙声。',
-          C: 'TAPE-C（0350–0400）：几通询问烟味的客房电话，没有你要找的那一通。',
-          D: 'TAPE-D（0400–0410）：接线员在喊“四楼西边别走电梯”，背景很乱。',
-          E: 'TAPE-E（0310–0320）：空带（未使用）。',
-          F: 'TAPE-F（0320–0330）：餐饮部订早餐的录音。',
-          G: 'TAPE-G（0410–0420）：消防车到了以后的通话，已经晚了。',
-          H: 'TAPE-H（0920–0930）：2014-09-30 供货商询价，放错柜子了。'
-        }[t] || '空带。';
-        player.innerHTML = '<div class="player"><b style="color:#f3c977">TAPE-' + t + '</b><p class="small" style="color:#b8ab93">' + info + '</p><p class="small" style="color:#7f7666">卷标不对。</p></div>';
-        return;
-      }
-      if (!window.__TAPE_B) {
-        player.innerHTML = '<div class="player"><p class="small">⏳ 读取 TAPE-B 磁道…</p></div>';
-        var sc = document.createElement('script');
-        sc.src = G.ROOT + 'assets/data/tape_b.js';
-        sc.onload = renderB;
-        sc.onerror = function () { player.innerHTML = '<div class="player"><p class="small">磁带读取失败，请刷新重试。</p></div>'; };
-        document.body.appendChild(sc);
-      } else renderB();
+    if (!t) {
+      player.innerHTML = '<div class="player"><p class="small">未指定磁带。请返回 <a href="tapes.html">卷柜 A</a> 选择一盘磁带。</p></div>';
+      return;
     }
-    $$('.tape').forEach(function (el) { el.addEventListener('click', function () { loadTape(el.dataset.tape); }); });
-    note('磁带柜：8 盘磁带按时段分卷（0300–0310 …）。先查话务详单确认主叫时间，再选对应磁带。');
-  });
+    if (t !== 'B') {
+      var info = {
+        A: 'TAPE-A（0300–0310）：只有总机交接的拨测音——“喂，喂，四楼西头”——然后是一段沙沙声。',
+        C: 'TAPE-C（0350–0400）：几通询问烟味的客房电话，没有你要找的那一通。',
+        D: 'TAPE-D（0400–0410）：接线员在喊“四楼西边别走电梯”，背景很乱。',
+        E: 'TAPE-E（0310–0320）：空带（未使用）。',
+        F: 'TAPE-F（0320–0330）：餐饮部订早餐的录音。',
+        G: 'TAPE-G（0410–0420）：消防车到了以后的通话，已经晚了。',
+        H: 'TAPE-H（0920–0930）：2014-09-30 供货商询价，放错柜子了。'
+      }[t] || '空带。';
+      player.innerHTML = '<div class="player"><b style="color:#f3c977">TAPE-' + G.esc(t) + '</b><p class="small" style="color:#b8ab93">' + info + '</p><p class="small" style="color:#7f7666">卷标不对。</p></div>';
+      return;
+    }
+    if (!window.__TAPE_B) {
+      player.innerHTML = '<div class="player"><p class="small">⏳ 读取 TAPE-B 磁道…</p></div>';
+      var sc = document.createElement('script');
+      sc.src = G.ROOT + 'assets/data/tape_b.js';
+      sc.onload = renderB;
+      sc.onerror = function () { player.innerHTML = '<div class="player"><p class="small">磁带读取失败，请刷新重试。</p></div>'; };
+      document.body.appendChild(sc);
+    } else renderB();
+  };
+
+  var CHAT_CONFESS = '— 林国栋已作证：2014-10-04 03:52:40，他听见宋遥在电话里说“是 404”，但没有纠正消防员。 —';
+  var CHAT_LAW_WIN = '……四十四条。“现场工作人员应当立即组织、引导在场人员疏散。”……这一条从我 2008 年进酒店那天起就没变过，不是没人教过我。那晚广播放着“请留在房内”，我一句话都没纠正。你要的那封信，我 2017 年写好了没敢寄——就在 OA 人事草稿箱里。';
+  var CHAT_CARDS = [
+    {
+      id: 1, q: '“我不知道什么 404。打印表上她住的就是 403。你们凭什么说她住 404？”',
+      ok: ['e2', 'e6'], need: null,
+      win: '（对方沉默了很久）“……好吧。她住的就是 404。打印表把它印成 403 了，房卡也是 C404。”',
+      winBy: {
+        e2: '（对方沉默了很久）“……门禁读卡器日志……好吧。她住的就是 404。打印表把它印成 403 了，房卡也是 C404。”',
+        e6: '（对方沉默了很久）“……那张登记副卡……好吧。她住的就是 404。打印表把它印成 403 了，房卡也是 C404。”'
+      },
+      lose: '这跟我说的有什么关系？拿能对上的东西来。'
+    },
+    {
+      id: 2, q: '“就算她打来过电话，谁知道她说的哪间房？单子上只有分机号。”',
+      ok: ['e4'], need: null,
+      win: '（对方输入了很久）“03:43:40，分机 404，01:24……单子只能证明她打了电话，证明不了她说了什么。”',
+      lose: '这跟我问的不是一回事。'
+    },
+    {
+      id: 3, q: '“……就算我听见了又怎样？我那时候只是个前台。”',
+      ok: ['e5'], need: 'heardCall',
+      needMsg: '（对方没有回应。）',
+      win: '（很久之后）“……我听见了。她说‘是 404，不是 403，把门口那个布草架挪开就是 404’。我回头看了一眼郑世昌。他冲我摇了下头。消防员已经走出去了。……我欠她一句话，欠了十二年。”',
+      lose: '这跟我问的不是一回事。'
+    }
+  ];
+  function chatPushLog(who, text, card) {
+    if (!Array.isArray(S.chatLog)) S.chatLog = [];
+    S.chatLog.push({ who: who, text: text, card: card || '' });
+    G.save();
+  }
+  function chatHasLogCard(card) {
+    for (var i = 0; i < (S.chatLog || []).length; i++) if (S.chatLog[i] && S.chatLog[i].card === card) return true;
+    return false;
+  }
+  function chatEnsureLog() {
+    if (!Array.isArray(S.chatLog)) S.chatLog = [];
+    var migrated = false;
+    CHAT_CARDS.forEach(function (c) {
+      if (S.flags['chat' + c.id] && !chatHasLogCard(c.id)) {
+        S.chatLog.push({ who: 'me', text: c.q.replace(/^“|”$/g, ''), card: c.id });
+        S.chatLog.push({ who: 'them', text: c.win, card: c.id });
+        migrated = true;
+      }
+    });
+    if (S.flags.lgdConfess && !S.chatLog.some(function (m) { return m && m.who === 'sys' && m.card === 'confess'; })) {
+      S.chatLog.push({ who: 'sys', text: CHAT_CONFESS, card: 'confess' }); migrated = true;
+    }
+    if (S.flags.law44Done && !chatHasLogCard('law44')) { S.chatLog.push({ who: 'them', text: CHAT_LAW_WIN, card: 'law44' }); migrated = true; }
+    if (migrated) G.save();
+  }
 
   handlers['oa-chat'] = oaPage(function () {
     var box = $('#chatbox'), wrap = $('#chat-cards');
-    var CONFESS_TEXT = '— 林国栋已作证：2014-10-04 03:52:40，他听见宋遥在电话里说“是 404”，但没有纠正消防员。 —';
-    var LAW_WIN = '……四十四条。“现场工作人员应当立即组织、引导在场人员疏散。”……这一条从我 2008 年进酒店那天起就没变过，不是没人教过我。那晚广播放着“请留在房内”，我一句话都没纠正。你要的那封信，我 2017 年写好了没敢寄——就在 OA 人事草稿箱里。';
-    var CARDS = [
-      {
-        id: 1, q: '“我不知道什么 404。打印表上她住的就是 403。你们凭什么说她住 404？”',
-        ok: ['e2', 'e6'], need: null,
-        win: '（对方沉默了很久）“……好吧。她住的就是 404。打印表把它印成 403 了，房卡也是 C404。”',
-        winBy: {
-          e2: '（对方沉默了很久）“……门禁读卡器日志……好吧。她住的就是 404。打印表把它印成 403 了，房卡也是 C404。”',
-          e6: '（对方沉默了很久）“……那张登记副卡……好吧。她住的就是 404。打印表把它印成 403 了，房卡也是 C404。”'
-        },
-        lose: '这跟我说的有什么关系？拿能对上的东西来。'
-      },
-      {
-        id: 2, q: '“就算她打来过电话，谁知道她说的哪间房？单子上只有分机号。”',
-        ok: ['e4'], need: null,
-        win: '（对方输入了很久）“03:43:40，分机 404，01:24……单子只能证明她打了电话，证明不了她说了什么。”',
-        lose: '这跟我问的不是一回事。'
-      },
-      {
-        id: 3, q: '“……就算我听见了又怎样？我那时候只是个前台。”',
-        ok: ['e5'], need: 'heardCall',
-        needMsg: '（对方没有回应。）',
-        win: '（很久之后）“……我听见了。她说‘是 404，不是 403，把门口那个布草架挪开就是 404’。我回头看了一眼郑世昌。他冲我摇了下头。消防员已经走出去了。……我欠她一句话，欠了十二年。”',
-        lose: '这跟我问的不是一回事。'
-      }
-    ];
     function me(text) {
       var d = document.createElement('div'); d.className = 'chat-msg me';
       d.innerHTML = '<span class="t">档案员 · 今天</span>' + G.esc(text); box.appendChild(d); box.scrollTop = box.scrollHeight;
@@ -833,111 +799,101 @@
     function sys(text) {
       var d = document.createElement('div'); d.className = 'chat-msg sys'; d.textContent = text; box.appendChild(d); box.scrollTop = box.scrollHeight;
     }
-    function pushLog(who, text, card) {
-      if (!Array.isArray(S.chatLog)) S.chatLog = [];
-      S.chatLog.push({ who: who, text: text, card: card || '' });
-      G.save();
-    }
-    function hasLogCard(card) {
-      for (var i = 0; i < (S.chatLog || []).length; i++) if (S.chatLog[i] && S.chatLog[i].card === card) return true;
-      return false;
-    }
-    if (!Array.isArray(S.chatLog)) S.chatLog = [];
-    
-    var migrated = false;
-    CARDS.forEach(function (c) {
-      if (S.flags['chat' + c.id] && !hasLogCard(c.id)) {
-        S.chatLog.push({ who: 'me', text: c.q.replace(/^“|”$/g, ''), card: c.id });
-        S.chatLog.push({ who: 'them', text: c.win, card: c.id });
-        migrated = true;
-      }
-    });
-    if (S.flags.lgdConfess && !S.chatLog.some(function (m) { return m && m.who === 'sys' && m.card === 'confess'; })) {
-      S.chatLog.push({ who: 'sys', text: CONFESS_TEXT, card: 'confess' }); migrated = true;
-    }
-    if (S.flags.law44Done && !hasLogCard('law44')) { S.chatLog.push({ who: 'them', text: LAW_WIN, card: 'law44' }); migrated = true; }
-    if (migrated) G.save();
-    
+    chatEnsureLog();
     S.chatLog.forEach(function (m) {
       if (!m || !m.text) return;
       if (m.who === 'me') me(m.text); else if (m.who === 'them') them(m.text); else sys(m.text);
     });
-    CARDS.forEach(function (c) {
+    CHAT_CARDS.forEach(function (c) {
       var div = document.createElement('div'); div.className = 'review'; div.id = 'chcard-' + c.id;
+      var opts = '<option value="">— 选择一件你手里的证据 —</option>' + G.EVIDENCE.filter(function (e) { return G.hasEvidence(e.id); }).map(function (e) { return '<option value="' + e.id + '">' + G.esc(e.name) + '</option>'; }).join('');
       div.innerHTML = '<div class="who"><span><b>质询 ' + c.id + '</b></span><span class="small muted">向林国栋出示证据</span></div>' +
         '<div class="body">' + c.q + '</div>' +
-        '<div class="oa-toolbar"><select class="field" id="ch-sel-' + c.id + '"></select><button type="button" class="btn" id="ch-btn-' + c.id + '">出示证据</button></div>' +
+        '<form class="oa-toolbar" action="' + G.ROOT + 'oa/chat-ask/" method="get">' +
+        '<input type="hidden" name="n" value="' + c.id + '">' +
+        '<select class="field" id="ch-sel-' + c.id + '" name="e">' + opts + '</select>' +
+        '<button type="submit" class="btn" id="ch-btn-' + c.id + '">出示证据</button></form>' +
         '<div class="msg" id="ch-msg-' + c.id + '"></div>';
       wrap.appendChild(div);
-      var sel = $('#ch-sel-' + c.id);
-      sel.innerHTML = '<option value="">— 选择一件你手里的证据 —</option>' + G.EVIDENCE.filter(function (e) { return G.hasEvidence(e.id); }).map(function (e) { return '<option value="' + e.id + '">' + G.esc(e.name) + '</option>'; }).join('');
-      if (S.flags['chat' + c.id]) { sel.disabled = true; $('#ch-btn-' + c.id).disabled = true; G.setMsg('#ch-msg-' + c.id, '已质询完毕。', true); }
-      $('#ch-btn-' + c.id).addEventListener('click', function () {
-        var v = sel.value;
-        if (!v) { G.setMsg('#ch-msg-' + c.id, '先选一件证据。', false); return; }
-        var qtext = c.q.replace(/^“|”$/g, '');
-        me(qtext);
-        if (c.ok.indexOf(v) < 0) { them(c.lose); G.setMsg('#ch-msg-' + c.id, '证据不对。', false); return; }
-        if (c.need && !S.flags[c.need]) { them(c.needMsg); G.setMsg('#ch-msg-' + c.id, '证据不对。', false); return; }
-        var winText = (c.winBy && c.winBy[v]) ? c.winBy[v] : c.win;
-        flag('chat' + c.id);
-        pushLog('me', qtext, c.id); them(winText); pushLog('them', winText, c.id);
-        G.setMsg('#ch-msg-' + c.id, '✅ 他承认了。', true);
-        sel.disabled = true; $('#ch-btn-' + c.id).disabled = true;
-        if (S.flags.chat1 && S.flags.chat2 && S.flags.chat3 && !S.flags.lgdConfess) {
-          flag('lgdConfess');
-          pushLog('sys', CONFESS_TEXT, 'confess');
-          sys(CONFESS_TEXT);
-          note('林国栋承认：2014-10-04 凌晨他听见宋遥在电话里说“是 404，把布草架挪开就是 404”，因郑世昌摇头而没有纠正消防员。他同意在公开档案上签名作证。');
-        }
-      });
+      if (S.flags['chat' + c.id]) {
+        $('#ch-sel-' + c.id).disabled = true; $('#ch-btn-' + c.id).disabled = true;
+        G.setMsg('#ch-msg-' + c.id, '已质询完毕。', true);
+      }
     });
-    
-    function openLetter(pwd) {
-      G.decrypt(window.__ENC.law44Letter, pwd).then(function (html) {
-        $('#law44-letter').innerHTML = html; G.show('#law44-letter-box', true);
-      }).catch(function () { G.setMsg('#law44-msg', '无法打开附件，请重试。', false); });
+  });
+
+  handlers['oa-chat-ask'] = oaPage(function () {
+    var res = $('#chat-ask-result'); if (!res) return;
+    var sp = new URLSearchParams(location.search);
+    var n = (sp.get('n') || '').trim();
+    function bubble(who, text, cls) {
+      var label = who === 'me' ? '档案员 · 今天' : (who === 'them' ? '林国栋（前台 0414）· 已读' : '');
+      if (who === 'sys') return '<div class="chat-msg sys">' + G.esc(text) + '</div>';
+      return '<div class="chat-msg ' + who + '"><span class="t">' + label + '</span>' + G.esc(text) + '</div>';
     }
-    on('#law44-btn', 'click', function () {
-      var raw = ($('#law44-pwd').value || '').trim();
-      if (!raw) { G.setMsg('#law44-msg', '请输入条款号。', false); return; }
+    chatEnsureLog();
+    if (n === '4') {
+      var raw = (sp.get('law') || '').trim();
+      if (!raw) { res.innerHTML = '<div class="msg err">请输入条款号。</div>'; return; }
       var v = G.normalizeArticle(raw);
       G.checkPwd(v, 'law44').then(function (ok) {
-        if (!ok) { G.setMsg('#law44-msg', '条款号不对。', false); return; }
+        if (!ok) { res.innerHTML = '<div class="msg err">条款号不对。</div>'; return; }
         var first = !S.flags.law44Done;
         if (first) {
           flag('law44Done');
-          pushLog('them', LAW_WIN, 'law44');
-          G.setMsg('#law44-msg', '✓ 条款已出示。他盯着那句话看了很久。', true);
-          them(LAW_WIN);
+          chatPushLog('them', CHAT_LAW_WIN, 'law44');
           note('法条质询（第 44 条）突破林国栋心理防线：现行《消防法》第 44 条规定现场工作人员应立即组织、引导疏散；林国栋交出 2017 年未寄出的离职信草稿（已展开在本页下方）。');
-        } else {
-          G.setMsg('#law44-msg', '已完成法条质询，可再次输入条款号查看附件。', true);
         }
-        openLetter(v);
-        $('#law44-letter-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-    });
-    if ($('#law44-pwd')) $('#law44-pwd').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#law44-btn').click(); });
-    if (S.flags.law44Done) G.setMsg('#law44-msg', '已完成法条质询，可再次输入条款号查看附件。', true);
+        res.innerHTML = '<div class="chatbox">' + bubble('me', '（向他出示《消防法》相关条款：第 ' + v + ' 条）') + bubble('them', CHAT_LAW_WIN) + '</div>' +
+          '<div class="msg ok">' + (first ? '✓ 条款已出示。他盯着那句话看了很久。' : '已完成法条质询，可再次输入条款号查看附件。') + '</div>';
+        G.decrypt(window.__ENC.law44Letter, v).then(function (html) {
+          $('#law44-letter').innerHTML = html; G.show('#law44-letter-box', true);
+        }).catch(function () { });
+      }).catch(function () { res.innerHTML = '<div class="msg err">无法打开附件，请重试。</div>'; });
+      return;
+    }
+    var c = null;
+    for (var i = 0; i < CHAT_CARDS.length; i++) if (String(CHAT_CARDS[i].id) === n) c = CHAT_CARDS[i];
+    if (!c) { res.innerHTML = '<div class="msg err">未指定质询。</div>'; return; }
+    var qtext = c.q.replace(/^“|”$/g, '');
+    var e = (sp.get('e') || '').trim();
+    if (!e) { res.innerHTML = '<div class="msg err">先选一件证据。</div>'; return; }
+    if (c.ok.indexOf(e) < 0 || (c.need && !S.flags[c.need])) {
+      res.innerHTML = '<div class="chatbox">' + bubble('me', qtext) + bubble('them', c.need && c.ok.indexOf(e) >= 0 ? c.needMsg : c.lose) + '</div><div class="msg err">证据不对。</div>';
+      return;
+    }
+    var already = !!S.flags['chat' + c.id];
+    var winText = (c.winBy && c.winBy[e]) ? c.winBy[e] : c.win;
+    if (!already) {
+      flag('chat' + c.id);
+      chatPushLog('me', qtext, c.id); chatPushLog('them', winText, c.id);
+    }
+    var extra = '';
+    if (S.flags.chat1 && S.flags.chat2 && S.flags.chat3 && !S.flags.lgdConfess) {
+      flag('lgdConfess');
+      chatPushLog('sys', CHAT_CONFESS, 'confess');
+      note('林国栋承认：2014-10-04 凌晨他听见宋遥在电话里说“是 404，把布草架挪开就是 404”，因郑世昌摇头而没有纠正消防员。他同意在公开档案上签名作证。');
+    }
+    if (S.flags.lgdConfess) extra = bubble('sys', CHAT_CONFESS);
+    res.innerHTML = '<div class="chatbox">' + bubble('me', qtext) + bubble('them', winText) + extra + '</div>' +
+      '<div class="msg ok">' + (already ? '此条已质询完毕。' : '✅ 他承认了。') + '</div>';
   });
 
-  handlers['oa-records'] = oaPage(function () {
-    if (S.flags.reportRestored) {
-      G.setMsg('#rp-msg', '已调阅过，重新输入口令可再次查看第 9–11 页。', true);
-      var inp = $('#rp-pwd'); if (inp) inp.placeholder = '请输入覆盖口令';
-    }
+handlers['oa-records'] = oaPage(function () {
+    var reopen = $('#rp-reopen');
+    if (S.flags.reportRestored && reopen) reopen.innerHTML = '已调阅过，可直接 <a href="records-annex.html">打开第 9–11 页电子底稿</a>；也可以重新输入口令。';
     function unlock() {
       var pwd = $('#rp-pwd').value;
       if (!pwd) { G.setMsg('#rp-msg', '请输入口令。', false); return; }
       G.checkPwd(pwd, 'override').then(function (ok) {
         if (!ok) { G.setMsg('#rp-msg', '口令错误。', false); return null; }
-        return G.decrypt(window.__ENC.rp, pwd).then(function (html) {
-          $('#rp-pages').innerHTML = html; G.show('#rp-pages', true); G.show('#rp-unlock', false);
-          var gn = $('#rp-ghost-name'); if (gn) gn.textContent = S.name || '档案员';
+        return G.decrypt(window.__ENC.rp, G.normalizeOverride(pwd)).then(function (html) {
+          try { sessionStorage.setItem('gq_rp_html', html); } catch (e) { }
           var fresh = !S.flags.reportRestored;
           flag('reportRestored'); flag('nameIn404');
           if (fresh) note('第 9–11 页解封：死者宋遥是 404 房住客；03:52:40 消防员被林国栋指往 403；旅馆在隐患整改、房态管理、应急广播、现场引导四个环节负主要责任。同时，404 房房态卡上出现了你的档案员署名（已入住·长包）——去「房态管理」查看。');
+          G.setMsg('#rp-msg', '口令校验通过，正在打开第 9–11 页电子底稿…', true);
+          location.href = G.ROOT + 'oa/records-annex/';
         });
       }).catch(function () { G.setMsg('#rp-msg', '无法打开文件，请重试。', false); });
     }
@@ -945,7 +901,17 @@
     var i = $('#rp-pwd'); if (i) i.addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
   });
 
+  handlers['oa-records-annex'] = oaPage(function () {
+    var box = $('#rp-pages'); if (!box) return;
+    var cached = '';
+    try { cached = sessionStorage.getItem('gq_rp_html') || ''; } catch (e) { }
+    if (!cached) { box.innerHTML = '<p class="small muted">底稿缓存已失效，请返回 <a href="records.html">事故说明归档</a> 重新输入覆盖口令调阅。</p>'; return; }
+    box.innerHTML = cached;
+    var gn = $('#rp-ghost-name'); if (gn) gn.textContent = S.name || '档案员';
+  });
+
   handlers['oa-restore'] = oaPage(function () {
+    if (S.flags.ledgerDone) { location.replace(G.ROOT + 'oa/restore-result/'); return; }
     var PZ = window.__PZ; if (!PZ) return;
     if (!S.ledger || !S.ledger.length) S.ledger = [null, null, null, null];
     var sel = null, slots = $$('.puz-slot'), tray = $('#puz-tray');
@@ -963,12 +929,11 @@
       });
       var complete = S.ledger[0] === 0 && S.ledger[1] === 1 && S.ledger[2] === 2 && S.ledger[3] === 3;
       if (complete) {
-        G.show('#ledger-done', true); G.setMsg('#puz-msg', '拼合正确！正面版式和背面字迹都对上了。', true);
-        if (!S.flags.ledgerDone) {
-          flag('ledgerDone'); G.addEvidence('e6');
-          note('住宿登记副卡：房号 404 / 系统别名 403B / 住客宋遥 / 2014-09-29 / 房卡 C404 / 经办林国栋。背面蓝字：“先画门，再画墙。名字要写对。门在哪边，家就在哪边。”');
-        }
-      } else { G.show('#ledger-done', false); }
+        G.setMsg('#puz-msg', '拼合正确！正在打开拼合结果…', true);
+        flag('ledgerDone'); G.addEvidence('e6');
+        note('住宿登记副卡：房号 404 / 系统别名 403B / 住客宋遥 / 2014-09-29 / 房卡 C404 / 经办林国栋。背面蓝字：“先画门，再画墙。名字要写对。门在哪边，家就在哪边。”');
+        location.href = G.ROOT + 'oa/restore-result/';
+      } else G.setMsg('#puz-msg', '', true);
     }
     slots.forEach(function (sl, i) {
       sl.addEventListener('click', function () {
@@ -983,14 +948,113 @@
     render();
   });
 
-  handlers['oa-cleanup'] = oaPage(function () {
-    var pct = 62, bar = $('#cu-bar'), pctEl = $('#cu-pct'), log = $('#cu-log'), statusEl = $('#cu-status');
-    function logln(t) { log.textContent += '\n' + t; log.scrollTop = log.scrollHeight; }
-    var timer = setInterval(function () {
-      if (S.flags.cleanupStopped) return;
-      if (pct < 97) { pct += 1; bar.style.width = pct + '%'; pctEl.textContent = pct + '%'; }
-    }, 1500);
+  handlers['oa-restore-result'] = oaPage(function () {
+    if (!S.flags.ledgerDone) { location.replace(G.ROOT + 'oa/restore/'); }
+  });
 
+  function cleanupNext() {
+    if (!S.flags.cleanupStopped) return 'cleanup';
+    if (!S.flags.evidenceLocked) return 'cleanup-step2';
+    if (!S.flags.doorPlaced) return 'cleanup-step3';
+    if (!S.flags.routeDrawn) return 'cleanup-step4';
+    return 'cleanup-step5';
+  }
+  function cleanupGo(name) { location.replace(G.ROOT + 'oa/' + name + '/'); }
+  function cleanupReq() {
+    var have = G.EVIDENCE.filter(function (e) { return G.hasEvidence(e.id); }).length;
+    var missing = G.EVIDENCE.filter(function (e) { return !G.hasEvidence(e.id); }).map(function (e) { return e.name.slice(0, 1); }).join(' ');
+    var items = [
+      ['中止自动清理 CLEANUP_404', !!S.flags.cleanupStopped],
+      ['6 件原始件全部归档并锁定为只读（' + have + '/6' + (have < 6 ? '，缺 ' + missing : '') + '）', have === 6 && !!S.flags.evidenceLocked],
+      ['404 门牌归位 + 房卡 C404 + 覆盖口令', !!S.flags.doorPlaced],
+      ['在疏散图上画通到东侧安全出口的线', !!S.flags.routeDrawn]
+    ];
+    var list = $('#cu-req-list');
+    if (list) list.innerHTML = items.map(function (it, i) { return '<li>' + (it[1] ? '✅ ' : '⬜ ') + (i + 1) + '. ' + it[0] + '</li>'; }).join('');
+    [1, 2, 3, 4].forEach(function (n) { var card = $('#cu-st' + n); if (card) card.classList.toggle('done', !!items[n - 1][1]); });
+    var st5 = $('#st5-btn'); if (st5) st5.disabled = !items.every(function (it) { return it[1]; });
+  }
+  function cleanupConsole() {
+    var pct = 62, bar = $('#cu-bar'), pctEl = $('#cu-pct'), log = $('#cu-log'), statusEl = $('#cu-status');
+    if (!bar) return { logln: function () { } };
+    function logln(t) { log.textContent += '\n' + t; log.scrollTop = log.scrollHeight; }
+    if (S.flags.cleanupStopped) {
+      if (statusEl) statusEl.textContent = '已中止（CLEANUP_404 STOPPED）';
+      bar.style.width = '0%'; if (pctEl) pctEl.textContent = '0%';
+      return { logln: logln };
+    }
+    var timer = setInterval(function () {
+      if (S.flags.cleanupStopped) { clearInterval(timer); return; }
+      if (pct < 97) { pct += 1; bar.style.width = pct + '%'; if (pctEl) pctEl.textContent = pct + '%'; }
+    }, 1500);
+    return { logln: logln };
+  }
+
+  handlers['oa-cleanup'] = oaPage(function () {
+    var nx = cleanupNext();
+    if (nx !== 'cleanup') { cleanupGo(nx); return; }
+    var cu = cleanupConsole(); cleanupReq();
+    on('#st1-btn', 'click', function () {
+      if (S.flags.cleanupStopped) { cleanupGo(cleanupNext()); return; }
+      flag('cleanupStopped');
+      cu.logln('[23:05:40] >>> 收到中断指令：CLEANUP_404 STOPPED');
+      cu.logln('[23:05:40] 自动执行已取消。待归档数据保持在只读缓存中。');
+      G.setMsg('#st1-msg', '已中止自动清理。正在进入第 2 步…', true);
+      cleanupGo('cleanup-step2');
+    });
+  });
+
+  handlers['oa-cleanup-step2'] = oaPage(function () {
+    var nx = cleanupNext();
+    if (nx !== 'cleanup-step2') { cleanupGo(nx); return; }
+    cleanupConsole();
+    var d = $('#st2-desc'); if (d) d.textContent = '已归档 0 / 6。';
+    cleanupReq();
+    on('#st2-btn', 'click', function () {
+      var have = G.EVIDENCE.filter(function (e) { return G.hasEvidence(e.id); }).length;
+      if (have < 6) {
+        G.setMsg('#st2-msg', '证据还不齐，缺：' + G.EVIDENCE.filter(function (e) { return !G.hasEvidence(e.id); }).map(function (e) { return e.name; }).join('；'), false);
+        return;
+      }
+      flag('evidenceLocked');
+      cleanupGo('cleanup-step3');
+    });
+  });
+
+  handlers['oa-cleanup-step3'] = oaPage(function () {
+    var nx = cleanupNext();
+    if (nx !== 'cleanup-step3') { cleanupGo(nx); return; }
+    var cu = cleanupConsole(); cleanupReq();
+    var chosen = null;
+    $$('#st3-choices .map-choice').forEach(function (b) {
+      b.addEventListener('click', function () {
+        chosen = b.dataset.k;
+        $$('#st3-choices .map-choice').forEach(function (x) { x.classList.toggle('sel', x === b); });
+      });
+    });
+    function submit() {
+      if (chosen !== 'a') { G.setMsg('#st3-msg', '所填信息有误。', false); return; }
+      var card = $('#st3-card').value, pass = $('#st3-pass').value;
+      Promise.all([G.checkPwd(card, 'card'), G.checkPwd(pass, 'override')]).then(function (r) {
+        if (r[0] && r[1]) {
+          flag('doorPlaced');
+          cu.logln('[23:06:40] 404 门牌已挂回四层西走廊尽头（403 与 405 之间）；房卡 C404 注销并归还宋遥；覆盖口令校验通过。');
+          G.setMsg('#st3-msg', '归位成功：404 门牌已挂回四层西走廊尽头；房卡 C404 已归还宋遥；覆盖口令通过。正在进入第 4 步…', true);
+          cleanupGo('cleanup-step4');
+        } else G.setMsg('#st3-msg', '所填信息有误。', false);
+      });
+    }
+    on('#st3-btn', 'click', submit);
+    ['#st3-card', '#st3-pass'].forEach(function (sel) {
+      var el = $(sel); if (!el) return;
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    });
+  });
+
+  handlers['oa-cleanup-step4'] = oaPage(function () {
+    var nx = cleanupNext();
+    if (nx !== 'cleanup-step4') { cleanupGo(nx); return; }
+    var cu = cleanupConsole(); cleanupReq();
     var canvas = $('#evac-canvas'), ctx = canvas.getContext('2d');
     
     
@@ -1012,28 +1076,21 @@
       var W = canvas.width, H = canvas.height;
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = '#fbfaf5'; ctx.fillRect(0, 0, W, H);
-      
       ctx.fillStyle = '#eef2f6'; ctx.fillRect(92, 124, 598, 60);
       ctx.strokeStyle = '#9fb0c4'; ctx.lineWidth = 2; ctx.strokeRect(92, 124, 598, 60);
-      
       ROOMS_N.forEach(function (n, i) { cell(n, 104 + i * 97, 36, 93, 80, '客房'); });
-      
       ROOMS_S.forEach(function (n, i) { cell(n, 104 + i * 97, 192, 93, 78, '客房'); });
       cell('电梯厅', 395, 192, 93, 78, '', { fill: '#f0f2f6', color: '#55677c', cn: true });
-      
       ctx.fillStyle = '#dfeaff'; ctx.strokeStyle = '#2f5fc4'; ctx.lineWidth = 3;
       ctx.fillRect(28, 76, 64, 96); ctx.strokeRect(28, 76, 64, 96);
       ctx.fillStyle = '#22364e'; ctx.font = 'bold 16px Consolas, monospace'; ctx.textAlign = 'center';
       ctx.fillText('404', 60, 116);
       ctx.font = '11px "Microsoft YaHei"'; ctx.fillStyle = '#2f5fc4'; ctx.fillText('无窗', 60, 136);
-      
       ctx.fillStyle = '#2f5fc4'; ctx.fillRect(90, 136, 5, 32);
-      
       ctx.fillStyle = '#9aa6b4'; ctx.fillRect(28, 28, 64, 40);
       ctx.fillStyle = '#fff'; ctx.font = 'bold 11px "Microsoft YaHei"'; ctx.textAlign = 'center';
       ctx.fillText('西侧楼梯间', 60, 45);
       ctx.font = '10px "Microsoft YaHei"'; ctx.fillText('（烟气封堵）', 60, 59);
-      
       ctx.fillStyle = '#2f5fc4'; ctx.font = 'bold 12px "Microsoft YaHei"'; ctx.textAlign = 'center';
       ctx.fillText('404 房门', 60, 214);
       ctx.font = '11px "Microsoft YaHei"';
@@ -1045,11 +1102,9 @@
       ctx.beginPath(); ctx.arc(95, 152, 4.5, 0, Math.PI * 2);
       ctx.fillStyle = '#2f5fc4'; ctx.fill();
       ctx.restore();
-      
       ctx.fillStyle = 'rgba(200,60,40,.85)'; ctx.beginPath(); ctx.moveTo(108, 124); ctx.lineTo(150, 124); ctx.lineTo(129, 142); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#a12a1a'; ctx.font = '11px "Microsoft YaHei"'; ctx.textAlign = 'left';
       ctx.fillText('起火吊顶（404 门口）', 156, 139);
-      
       ctx.fillStyle = '#1f7a45'; ctx.fillRect(EXIT.x, EXIT.y, EXIT.w, EXIT.h);
       ctx.fillStyle = '#fff'; ctx.font = 'bold 13px "Microsoft YaHei"'; ctx.textAlign = 'center';
       ctx.fillText('东侧楼梯', EXIT.x + EXIT.w / 2, EXIT.y + 28); ctx.fillText('安全出口', EXIT.x + EXIT.w / 2, EXIT.y + 48);
@@ -1075,7 +1130,7 @@
     function inStart(p) { return p.x >= 40 && p.x <= 155 && p.y >= 98 && p.y <= 205; }
     function inExit(p) { return p.x >= EXIT.x - 28 && p.x <= EXIT.x + EXIT.w + 28 && p.y >= EXIT.y - 36 && p.y <= EXIT.y + EXIT.h + 24; }
     function previewArmed() { drawMap(); drawRoute(AUTO_PTS, true); }
-    var drawing = false, curPts = [], downPt = null, startArmed = false, cancelledStroke = false;
+    var drawing = false, curPts = [], downPt = null, startArmed = false;
     canvas.addEventListener('pointerdown', function (e) {
       if (S.flags.routeDrawn) return;
       e.preventDefault();
@@ -1084,7 +1139,7 @@
         startArmed = false;
         if (inExit(p)) { completeRoute(AUTO_PTS.slice()); return; }
       }
-      drawing = true; cancelledStroke = false; downPt = p;
+      drawing = true; downPt = p;
       curPts = [inStart(p) ? START_PT : p];
       if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (err) { } }
       drawMap(); drawRoute(curPts);
@@ -1101,9 +1156,10 @@
       flag('routeDrawn');
       S.route = clean;
       G.save();
-      G.setMsg('#evac-msg', '✅ 疏散线画通了：404 房门 → 沿四层走廊向东 → 东侧楼梯间安全出口。', true);
-      logln('[23:06:55] 疏散图已更新：404 房号恢复，疏散路线 404 → 东侧安全出口（0 阻碍）。');
-      drawMap(); drawRoute(clean); req();
+      G.setMsg('#evac-msg', '✅ 疏散线画通了：404 房门 → 沿四层走廊向东 → 东侧楼梯间安全出口。正在进入第 5 步…', true);
+      cu.logln('[23:06:55] 疏散图已更新：404 房号恢复，疏散路线 404 → 东侧安全出口（0 阻碍）。');
+      drawMap(); drawRoute(clean); cleanupReq();
+      setTimeout(function () { cleanupGo('cleanup-step5'); }, 700);
     }
     function endDraw(e) {
       if (!drawing) return;
@@ -1141,92 +1197,17 @@
       if (S.flags.routeDrawn) { G.toast('疏散线已归档，不能再擦掉了。'); return; }
       curPts = []; startArmed = false; drawMap(); G.setMsg('#evac-msg', '', true);
     });
+    drawMap();
+  });
 
-    var chosen = null;
-    $$('#st3-choices .map-choice').forEach(function (b) {
-      b.addEventListener('click', function () {
-        chosen = b.dataset.k;
-        $$('#st3-choices .map-choice').forEach(function (x) { x.classList.toggle('sel', x === b); });
-      });
-    });
-
-    function req() {
-      var have = G.EVIDENCE.filter(function (e) { return G.hasEvidence(e.id); }).length;
-      var missing = G.EVIDENCE.filter(function (e) { return !G.hasEvidence(e.id); }).map(function (e) { return e.name.slice(0, 1); }).join(' ');
-      var items = [
-        ['中止自动清理 CLEANUP_404', !!S.flags.cleanupStopped],
-        ['6 件原始件全部归档并锁定为只读（' + have + '/6' + (have < 6 ? '，缺 ' + missing : '') + '）', have === 6 && !!S.flags.evidenceLocked],
-        ['404 门牌归位 + 房卡 C404 + 覆盖口令', !!S.flags.doorPlaced],
-        ['在疏散图上画通到东侧安全出口的线', !!S.flags.routeDrawn]
-      ];
-      var list = $('#cu-req-list');
-      if (list) list.innerHTML = items.map(function (it, i) { return '<li>' + (it[1] ? '✅ ' : '⬜ ') + (i + 1) + '. ' + it[0] + '</li>'; }).join('');
-      [1, 2, 3, 4].forEach(function (n) { var card = $('#cu-st' + n); if (card) card.classList.toggle('done', !!items[n - 1][1]); });
-      var st5 = $('#st5-btn'); if (st5) st5.disabled = !items.every(function (it) { return it[1]; });
-    }
-    function refresh() {
-      req();
-      if (S.flags.cleanupStopped) { statusEl.textContent = '已中止（CLEANUP_404 STOPPED）'; bar.style.width = '0%'; pctEl.textContent = '0%'; }
-      if (S.flags.evidenceLocked) { var d = $('#st2-desc'); if (d) d.textContent = '已归档 6 / 6 件原始件（只读）。'; }
-      if (S.flags.doorPlaced) {
-        $$('#st3-choices .map-choice').forEach(function (x) { x.classList.toggle('sel', x.dataset.k === 'a'); });
-        $('#st3-card').value = 'C404'; $('#st3-pass').value = '先画门，再画墙';
-      }
-      var st3Btn = $('#st3-btn');
-      if (st3Btn) st3Btn.disabled = !S.flags.cleanupStopped;
-      drawMap(); if (S.flags.routeDrawn && S.route) drawRoute(S.route);
-    }
-
-    on('#st1-btn', 'click', function () {
-      if (S.flags.cleanupStopped) { G.setMsg('#st1-msg', '已经中止过了，清理进度停在原地。', true); return; }
-      flag('cleanupStopped');
-      logln('[23:05:40] >>> 收到中断指令：CLEANUP_404 STOPPED');
-      logln('[23:05:40] 自动执行已取消。待归档数据保持在只读缓存中。');
-      G.setMsg('#st1-msg', '已中止自动清理。', true);
-      refresh();
-    });
-    on('#st2-btn', 'click', function () {
-      var have = G.EVIDENCE.filter(function (e) { return G.hasEvidence(e.id); }).length;
-      if (!S.flags.cleanupStopped) { G.setMsg('#st2-msg', '先中止自动清理，否则锁定没有意义。', false); return; }
-      if (have < 6) {
-        G.setMsg('#st2-msg', '证据还不齐，缺：' + G.EVIDENCE.filter(function (e) { return !G.hasEvidence(e.id); }).map(function (e) { return e.name; }).join('；'), false);
-        return;
-      }
-      if (S.flags.evidenceLocked) { G.setMsg('#st2-msg', '6 件原始件已锁定为只读归档。', true); return; }
-      flag('evidenceLocked');
-      logln('[23:06:02] 6 件原始件已设为只读归档：e1 维保单 / e2 门禁日志 / e3 CH04 帧组 / e4 话务详单 / e5 TAPE-B / e6 登记副卡');
-      G.setMsg('#st2-msg', '已锁定 6 件原始件。任何人都无法再改写它们。', true);
-      refresh();
-    });
-    on('#st3-btn', 'click', function () {
-      if (!S.flags.cleanupStopped) { G.setMsg('#st3-msg', '先中止清理。', false); return; }
-      if (chosen !== 'a' && !S.flags.doorPlaced) { G.setMsg('#st3-msg', '所填信息有误。', false); return; }
-      var card = $('#st3-card').value, pass = $('#st3-pass').value;
-      Promise.all([G.checkPwd(card, 'card'), G.checkPwd(pass, 'override')]).then(function (r) {
-        if (r[0] && r[1]) {
-          if (!S.flags.doorPlaced) {
-            flag('doorPlaced');
-            logln('[23:06:40] 404 门牌已挂回四层西走廊尽头（403 与 405 之间）；房卡 C404 注销并归还宋遥；覆盖口令校验通过。');
-          }
-          G.setMsg('#st3-msg', '归位成功：404 门牌已挂回四层西走廊尽头；房卡 C404 已归还宋遥；覆盖口令通过。', true);
-          refresh();
-        } else G.setMsg('#st3-msg', '所填信息有误。', false);
-      });
-    });
-    ['#st3-card', '#st3-pass'].forEach(function (sel) {
-      var el = $(sel); if (!el) return;
-      el.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          var b = $('#st3-btn');
-          if (b && !b.disabled) b.click();
-        }
-      });
-    });
+  handlers['oa-cleanup-step5'] = oaPage(function () {
+    var nx = cleanupNext();
+    if (nx !== 'cleanup-step5') { cleanupGo(nx); return; }
+    var cu = cleanupConsole(); cleanupReq();
     on('#st5-btn', 'click', function () {
       if (!(S.flags.cleanupStopped && S.flags.evidenceLocked && S.flags.doorPlaced && S.flags.routeDrawn)) return;
       flag('sharePublished');
-      logln('[23:07:00] 公开表格《404 号房档案与实测图补全记录》已发布 → /share/record/');
+      cu.logln('[23:07:00] 公开表格《404 号房档案与实测图补全记录》已发布 → /share/record/');
       location.replace(G.ROOT + 'share/record/');
     });
     on('#bad-btn', 'click', function () {
@@ -1240,7 +1221,6 @@
         location.replace(G.ROOT + 'endings/notfound/');
       });
     });
-    refresh();
   });
 
   

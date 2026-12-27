@@ -14,29 +14,14 @@
 <body class="site-oa" data-page="oa-pms">
 <div class="oa-top"><div class="wrap"><a href="../" class="brand" style="color:#fff">归栖旅馆 · 办公协同系统 OA</a><span class="who">当前登录：林国栋（前台 0414）· 夜班 ｜ <a href="../../desk/" style="color:#9fc3ff">回档案员中枢工作台</a></span></div></div><div class="oa-layout"><aside class="oa-side" id="oa-side"><button type="button" class="oa-nav-toggle" id="oa-nav-toggle" aria-expanded="false" aria-controls="oa-nav-links"><span>☰ 功能导航</span><span class="oa-nav-cur">房态管理 PMS</span></button><div class="oa-nav-links" id="oa-nav-links"><div class="grp">日常运营</div><a href="../" class="">工作台</a><a href="./" class="on">房态管理 PMS</a><a href="../handover/" class="">交接班日志</a><a href="../patrol/" class="">巡检系统</a><div class="grp">2014-10 归档资料</div><a href="../maintenance/" class="">维修工单 WX-07</a><a href="../access/" class="">门禁导出包</a><a href="../cctv/" class="">消控监控回放</a><a href="../pabx/" class="">话务交换机详单</a><a href="../tapes/" class="">前台磁带录音柜</a><a href="../chat/" class="">与前台 0414 的旧聊天</a><a href="../records/" class="">“10·4”事故说明</a><a href="../restore/" class="">残页拼合台</a><div class="grp">下线</div><a href="../cleanup/" class="">清理终端 CLEANUP_404</a></div></aside><main class="oa-main"><h1>房态管理 PMS</h1><div class="sub">四层（2014-10-04 03:52 快照；审计日志截至 2014-10-05 03:00） · 操作员 0414</div><div class="oa-panel">
       <h2>四层房态</h2>
-      <div class="oa-toolbar"><label><input type="checkbox" id="pms-merged"> 显示已合并 / 已隐藏的房型别名（管理员视图）</label></div>
+      <div class="oa-toolbar"><a class="btn ghost" id="pms-merged-link" href="../pms-admin/">打开管理员视图（显示已合并 / 已隐藏的房型别名）</a></div>
       <div class="pms-grid" id="pms-grid">
         <div class="pms-room occ"><b>401</b>在住 · 散客</div><div class="pms-room free"><b>402</b>空房</div><div class="pms-room free"><b>403</b>空房（已退）</div>
         <div class="pms-room gap" id="pms-gap" title="房态空缺">—</div>
         <div class="pms-room occ"><b>405</b>在住 · 团队</div><div class="pms-room free"><b>406</b>空房</div><div class="pms-room occ"><b>407</b>在住</div><div class="pms-room free"><b>408</b>空房</div><div class="pms-room free"><b>409</b>空房</div><div class="pms-room occ"><b>410</b>在住</div>
       </div>
       <p class="small muted" style="margin-top:8px">四层共 9 间房。403 房状态：空房 / 已清空（2014-10-03 22:10 退房）。</p>
-      <div id="pms-merged-box" class="hide">
-        <h3>已合并 / 已隐藏的房型别名</h3>
-        <table class="oa-table">
-          <tr><th>别名</th><th>合并至</th><th>住客</th><th>入住</th><th>房卡</th><th>打印显示</th><th>状态</th></tr>
-          <tr class="alert"><td><b>403B</b>（物理门号 404）</td><td>403</td><td><b>宋遥</b></td><td>2014-09-29</td><td><b>C404</b></td><td><b>403</b>（列宽截断）</td><td>2014-10-04 22:16 并入 403；10-05 02:40 隐藏</td></tr>
-        </table>
-        <h3>房态审计日志</h3>
-        <table class="oa-table">
-          <tr><th style="width:150px">时间</th><th style="width:90px">操作人</th><th>动作</th></tr>
-          <tr><td>2014-09-29 15:02:11</td><td>front0414</td><td>办理入住：别名 <b>403B</b>，住客 宋遥，房卡 C404，打印房号显示为「403」。</td></tr>
-          <tr class="hl"><td>2014-10-04 03:52:38</td><td>front0414</td><td>打印《四层疏散清空表》（窄表，别名列宽 3 字符，403B 截断显示为 403）。</td></tr>
-          <tr><td>2014-10-04 22:16:44</td><td>admin</td><td>合并房号：403B → 403（备注：历史别名清理）。</td></tr>
-          <tr><td>2014-10-05 02:40:11</td><td>admin</td><td>隐藏别名 403B（备注：不再显示）。</td></tr>
-        </table>
-        <div class="blue-note">一张被揉皱又展平的机打小票从屏幕边上滑下来：<br>「归栖旅馆 四层疏散清空表 · 03:52 · 401 已清 · 402 已清 · <b>403 已清</b> · 405 已清 …」</div>
-      </div>
+      <p class="small muted">房型别名与审计日志已移到 <a href="../pms-admin/">管理员视图</a> 单独打开。</p>
     </div>
     <div class="oa-panel hide" id="pms-404-panel" style="border-color:#b02020">
       <h2 style="color:#8d1414">404 房 · 房态详情（未登记房型）</h2>

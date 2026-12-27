@@ -24,28 +24,25 @@
     <div class="oa-panel">
       <h2>质询（三张证据牌 + 一张法条牌，顺序自由）</h2>
       <div id="chat-cards"></div>
-      <div class="review" id="chcard-law" style="border-left:4px solid #1c3f73">
+      <div class="panel" id="chcard-law" style="border-left:4px solid #1c3f73;background:#fff;padding:12px;margin-top:12px">
         <div class="who"><span><b>质询 4 · 法条质询</b></span><span class="small muted">2026 档案员外部公开资料核对 · 补充核查，不影响前三项质询</span></div>
         <div class="body">“就算我承认听见了……我一个夜班前台，当时又能做什么？<b>没人教过我该咋办。</b>”</div>
         <div style="background:#f3f6fb;border:1px solid #ccd9ec;padding:10px 12px;border-radius:6px;margin-top:8px">
           <p class="small" style="margin:0 0 8px"><b>📖 外部公开资料（2026 现行《消防法》）：</b>法律白纸黑字规定了“现场工作人员应当组织、引导在场人员疏散”。请查出这是第几条，把条款号报给他看——告诉他不是没人教过他。</p>
           <p class="small" style="margin:6px 0">🌐 真实外部网页（新窗口打开）：<a href="https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202307/t20230726_3207767.html" target="_blank" rel="noopener noreferrer">中华人民共和国消防法（2021修正）全文 · 首都之窗（北京市政府门户网站）</a> ↗</p>
           <p class="small muted" style="margin:4px 0">请在《消防法》全文中查到对应条款，把条款号填在下方。</p>
-          <div class="oa-toolbar" style="margin-top:8px">
-            <input class="field" id="law44-pwd" style="max-width:150px" placeholder="请输入条款号" autocomplete="off" aria-label="消防法条款号">
-            <button type="button" class="btn" id="law44-btn">向他出示该条款</button>
-          </div>
-          <div class="msg" id="law44-msg"></div>
+          <form class="oa-toolbar" style="margin-top:8px" action="../chat-ask/" method="get">
+            <input type="hidden" name="n" value="4">
+            <input class="field" name="law" id="law44-pwd" style="max-width:150px" placeholder="请输入条款号" autocomplete="off" aria-label="消防法条款号">
+            <button type="submit" class="btn" id="law44-btn">向他出示该条款</button>
+          </form>
         </div>
       </div>
-      <div id="law44-letter-box" class="hide" style="margin-top:14px;border:1px solid #c8b48a;background:#fbf6e8;padding:18px 20px;border-radius:4px">
-        <h3 style="margin-top:0;color:#5b3a1d">📄 调阅附件：《林国栋的离职信（未寄出）》</h3>
-        <div id="law44-letter" style="font-family:'KaiTi','Kaiti SC',serif;font-size:17px;line-height:1.95;color:#2f2820"></div>
-      </div>
+      <p class="small" style="margin-top:10px"><a href="./">刷新聊天记录</a></p>
     </div></main><div class="oa-status">当前模块：酒店综合办公 PMS · 归档只读模式 ｜ 客户端版本 V4.2.1（2013-11 最后更新） ｜ 推荐 IE8 浏览器 · 分辨率 1280×800</div></div>
 
 <script>window.GJ_PAGE={"id":"oa-chat"};</script>
-<script>window.__ENC={"law44Letter":{"s":"dAn7wWK958C4sDij41ux4A==","i":"lcvP9VyAPgUyacQX","c":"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"}};</script>
+
 <script src="../../assets/js/core.js"></script>
 <script src="../../assets/js/game.js"></script>
 
