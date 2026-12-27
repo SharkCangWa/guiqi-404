@@ -34,7 +34,7 @@
   handlers['hotel-rooms'] = function () { };
   handlers['hotel-reviews'] = function () { };
   handlers['hotel-history'] = function () { };
-  handlers['hotel-notice'] = function () { note('林国栋：2008 年入职，工号 0414，前台夜班领班。账号规则见 OA 登录页。'); };
+  handlers['hotel-notice'] = function () { note('林国栋：2008 年入职，工号 0414，前台夜班领班。前台系统的登录规则记在宋遥博客草稿箱的备份说明里。'); };
   handlers['hotel-room404'] = function () {
     if (!S.flags.saw404Page) { flag('saw404Page'); note('2013 缓存页：404 无窗静音大床房 18.6㎡，¥168；2014-10-03 铜门牌被摘。它不在现行 39 间名单里。'); }
   };
@@ -72,7 +72,7 @@
       return done;
     }
     on('#tut-ext-btn', 'click', function () {
-      var v = ($('#tut-ext-input').value || '').trim();
+      var v = G.normalizeArticle(($('#tut-ext-input').value || '').trim());
       if (!v) { G.setMsg('#tut-ext-msg', '请输入条文序号。', false); return; }
       G.checkPwd(v, 'tut28').then(function (ok) {
         if (ok) { flag('tutExt'); G.setMsg('#tut-ext-msg', '✓ 核对无误。第 5 步已打勾。', true); refresh(); }
@@ -166,8 +166,9 @@
       }).catch(function () { G.setMsg('#chen-msg', '密码错误。', false); });
     }
     on('#chen-btn', 'click', function () {
-      var v = ($('#chen-pwd').value || '').trim();
-      if (!v) { G.setMsg('#chen-msg', '请输入密码。', false); return; }
+      var raw = ($('#chen-pwd').value || '').trim();
+      if (!raw) { G.setMsg('#chen-msg', '请输入密码。', false); return; }
+      var v = G.normalizeArticle(raw);
       G.checkPwd(v, 'chen28').then(function (ok) { if (ok) unlock(v); else G.setMsg('#chen-msg', '密码错误。', false); });
     });
     $('#chen-pwd').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#chen-btn').click(); });
@@ -198,8 +199,8 @@
   handlers['blog-p1'] = function () { note('宋遥博客（一）：现场实测 18.6㎡，备案图纸只有 2.4㎡ 管井；机打单写 403，房卡 C404。'); };
   handlers['blog-p2'] = function () { note('宋遥博客（二）：404 占了四层西端疏散平台；袋形走道实测 31.6 米，规范上限 22 米，超 9.6 米；旧房型别名 403B；新风回风口与吊顶连通。'); };
   handlers['blog-p3'] = function () { note('宋遥博客（三）：2014-10-03 门牌被摘、门口摆布草架、灭火器箱顶住防火门；她把备份放进了 _drafts。'); };
-  handlers['blog-drafts'] = function () { note('博客 _drafts 备份说明：实测图被撕成四片收在 OA“残页拼合台”；OA 账号=姓名全拼+入职年后两位+工号四位；分机录音按 10 分钟分卷。'); };
-  handlers['blog-sketch'] = function () { note('宋遥手绘草图：404 在 403 与 405 之间、四层西走廊最尽头；门朝东；403 到东侧安全出口 31.6 米。'); };
+  handlers['blog-drafts'] = function () { note('博客 _drafts 备份说明：实测草图在 sketch_404；被撕成四片收在 OA“残页拼合台”的是住宿登记副卡；OA 登录账号=姓名全拼（小写），密码=入职年后两位+工号四位；分机录音按 10 分钟分卷。'); };
+  handlers['blog-sketch'] = function () { note('宋遥手绘草图（完整保存）：404 在 403 与 405 之间、四层西走廊最尽头；门朝东；403 到东侧安全出口 31.6 米。'); };
   handlers['blog-private'] = function () {
     function unlock() {
       var pwd = $('#priv-pwd').value; if (!pwd) { G.setMsg('#priv-msg', '请输入口令。', false); return; }
@@ -263,7 +264,7 @@
       { t: '归栖旅馆四层实测偏差（一）：图纸上只有一面墙', u: 'blog/p/4f-survey-01/', d: '现场实测 18.6 平方米，备案图纸只有 2.4 平方米管井；机打单据写 403 静音房，房卡却印着 C404。', k: '宋遥 测绘 18.6 2.4 403 404 C404 图纸 管井 面积', cat: 'page', w: 72, gu: 'blog.linwu.cn/sy_survey/post/20140930.htm', date: '2014-09-30', src: '宋遥 · 测绘笔记' },
       { t: '归栖旅馆四层实测偏差（二）：那间不在图上的房', u: 'blog/p/4f-survey-02/', d: '袋形走道疏散门到安全出口实测 31.6 米，规范上限 22 米；新风回风连通未联动；交接本上的编号 403B。', k: '宋遥 测绘 疏散 31.6 22 9.6 403B 回风 新风 规范 消防', cat: 'page', w: 74, gu: 'blog.linwu.cn/sy_survey/post/20141001.htm', date: '2014-10-01', src: '宋遥 · 测绘笔记' },
       { t: '如果规范只写在纸上 - 宋遥 · 测绘笔记', u: 'blog/p/4f-survey-03/', d: '2014-10-03：门牌被黑漆抹平，布草架和灭火器箱挡住了防火门。先画门，再画墙。', k: '宋遥 门牌 布草架 灭火器 防火门 先画门再画墙 2014-10-03', cat: 'page', w: 70, gu: 'blog.linwu.cn/sy_survey/post/20141003.htm', date: '2014-10-03', src: '宋遥 · 测绘笔记' },
-      { t: '员工服务支持系统 OA 登录 - 归栖旅馆', u: 'oa/login/', d: '归栖旅馆内部 PMS / OA 办公系统登录页（只读镜像）。员工请使用个人工号账号登录。', k: 'OA 登录 员工 系统 账号 密码 内网 林国栋 linguodong 房态 PMS', cat: 'page', w: 36, gu: 'oa.guiqi-hotel.cn/login.asp', date: '2014-09-01', src: '归栖旅馆 OA 镜像' },
+      { t: '员工服务支持系统 OA 登录 - 归栖旅馆', u: 'oa/login/', d: '归栖旅馆内部 PMS / OA 办公系统登录页（只读镜像）。员工请使用个人账号登录。', k: 'OA 登录 员工 系统 账号 密码 内网 林国栋 linguodong 房态 PMS', cat: 'page', w: 36, gu: 'oa.guiqi-hotel.cn/login.asp', date: '2014-09-01', src: '归栖旅馆 OA 镜像' },
       
       { t: '归栖旅馆 403 是不是烧死过人？有知道内情的吗 - 临雾生活网', u: 'bbs/thread-1042/', d: '2016 年雾都茶馆热帖：有人回忆 2014 年十月旅馆火灾，也有人说根本没有 404，注销账号 SY_04 回帖。', k: '403 烧死人 火灾 404 论坛 讨论 SY_04 同学 布草架 归栖旅馆 2014', cat: 'page', w: 80, gu: 'bbs.linwu.cn/read.php?tid=1042', date: '2016-11-02', src: '临雾生活网 · 雾都茶馆' },
       { t: '2013 年在归栖订过“404 无窗房”的举手，说说到底有没有窗 - 临雾生活网', u: 'bbs/thread-1088/', d: '网友回忆 2013 年入住无窗房体验，前厅老员工回帖证实曾挂过“404”门牌、后来改叫内景静音房。', k: '404 无窗房 窗户 2013 前厅小推车 工号 入职 密码 归栖旅馆', cat: 'page', w: 62, gu: 'bbs.linwu.cn/read.php?tid=1088', date: '2021-04-18', src: '临雾生活网' },
@@ -523,21 +524,34 @@
     on('#pms-checkout', 'click', function () { G.setMsg('#pms-msg', '系统提示：404 房不在可退房列表内。房态由账本自动维护，无法人工退房。', false); });
     on('#pms-swap', 'click', function () {
       var nm = S.name || '档案员';
-      if (!confirm('确认将 404 房登记人由【' + nm + '】变更为【宋遥】？')) return;
-      flag('swapped'); location.replace(G.ROOT + 'endings/checkin/');
+      G.confirmBox({
+        title: '更换 404 房登记人',
+        text: '确认将 404 房登记人由【' + nm + '】变更为【宋遥】？',
+        okText: '确认更换', cancelText: '取消'
+      }).then(function (ok) {
+        if (!ok) return;
+        flag('swapped'); location.replace(G.ROOT + 'endings/checkin/');
+      });
     });
     update();
   });
 
   handlers['oa-maintenance'] = oaPage(function () {
-    on('#wx-v1', 'click', function () {
-      G.show('#wx-v1', true); G.show('#wx-msg', false);
+    function showWx(which) {
+      var v1 = which === 'v1';
+      G.show('#wx-box-v1', v1); G.show('#wx-box-v3', !v1); G.show('#wx-msg', false);
+      var b1 = $('#btn-wx-v1'), b3 = $('#btn-wx-v3');
+      if (b1) { b1.classList.toggle('on', v1); b1.setAttribute('aria-pressed', v1 ? 'true' : 'false'); }
+      if (b3) { b3.classList.toggle('on', !v1); b3.setAttribute('aria-pressed', !v1 ? 'true' : 'false'); }
+    }
+    on('#btn-wx-v1', 'click', function () {
+      showWx('v1');
       if (!S.flags.gotWx) {
         flag('gotWx'); G.addEvidence('e1');
         note('WX-20141003-07 v1：LK-400 门禁联动、四层新风消防停机两项测试未通过；郑世昌批示“节后换，先顶住”。');
       }
     });
-    on('#wx-v3', 'click', function () { G.show('#wx-v1', false); });
+    on('#btn-wx-v3', 'click', function () { showWx('v3'); });
   });
 
   handlers['oa-handover'] = oaPage(function () {
@@ -661,16 +675,22 @@
       }
     });
     var gz = $('.gapzone');
-    if (gz) gz.addEventListener('click', function () {
-      var gr = $('#gap-result');
-      if (!gr.dataset.built) {
-        gr.innerHTML = '<img src="' + G.ROOT + 'assets/img/door-gap-note.jpg" alt="门缝特写：门缝下塞着一张纸角，顶部有一行淡铅笔痕 404" style="max-width:560px;width:100%;border:1px solid #cfd8e3">' +
-          '<div class="blue-note">门缝里塞着一张纸角，上面手写着四个数字（就是 CH04 的恢复口令）。旁边一行小字：“看图，别读屏。” 门框侧沿还有一道淡铅笔痕：<b>404</b>。</div>';
-        gr.dataset.built = '1';
-      }
-      G.show(gr, true);
-      if (!S.flags.got1004) { flag('got1004'); note('盲区（门缝特写）：门缝下纸角手写四位数字，“看图，别读屏”；门框侧沿淡铅笔痕 404。该数字与 CH04 恢复调阅有关。'); }
-    });
+    if (gz) {
+      var revealGap = function () {
+        var gr = $('#gap-result');
+        if (!gr.dataset.built) {
+          gr.innerHTML = '<img src="' + G.ROOT + 'assets/img/door-gap-note.jpg" alt="门缝特写：门缝下塞着一张纸角，顶部有一行淡铅笔痕 404" style="max-width:560px;width:100%;border:1px solid #cfd8e3">' +
+            '<div class="blue-note">门缝里塞着一张纸角，上面手写着四个数字（就是 CH04 的恢复口令）。旁边一行小字：“看图，别读屏。” 门框侧沿还有一道淡铅笔痕：<b>404</b>。</div>';
+          gr.dataset.built = '1';
+        }
+        G.show(gr, true);
+        if (!S.flags.got1004) { flag('got1004'); note('盲区（门缝特写）：门缝下纸角手写四位数字，“看图，别读屏”；门框侧沿淡铅笔痕 404。该数字与 CH04 恢复调阅有关。'); }
+      };
+      gz.addEventListener('click', revealGap);
+      gz.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); revealGap(); }
+      });
+    }
     on('#ch-disabled', 'change', function () { G.show('#ch04-row', this.checked); });
     on('#ch04-btn', 'click', function () {
       var v = $('#ch04-input').value;
@@ -775,11 +795,17 @@
 
   handlers['oa-chat'] = oaPage(function () {
     var box = $('#chatbox'), wrap = $('#chat-cards');
+    var CONFESS_TEXT = '— 林国栋已作证：2014-10-04 03:52:40，他听见宋遥在电话里说“是 404”，但没有纠正消防员。 —';
+    var LAW_WIN = '……四十四条。“现场工作人员应当立即组织、引导在场人员疏散。”……这一条从我 2008 年进酒店那天起就没变过，不是没人教过我。那晚广播放着“请留在房内”，我一句话都没纠正。你要的那封信，我 2017 年写好了没敢寄——就在 OA 人事草稿箱里。';
     var CARDS = [
       {
         id: 1, q: '“我不知道什么 404。打印表上她住的就是 403。你们凭什么说她住 404？”',
         ok: ['e2', 'e6'], need: null,
-        win: '（对方沉默了很久）“……读卡器日志和那张登记副卡……好吧。她住的就是 404。打印表把它印成 403 了，房卡也是 C404。”',
+        win: '（对方沉默了很久）“……好吧。她住的就是 404。打印表把它印成 403 了，房卡也是 C404。”',
+        winBy: {
+          e2: '（对方沉默了很久）“……门禁读卡器日志……好吧。她住的就是 404。打印表把它印成 403 了，房卡也是 C404。”',
+          e6: '（对方沉默了很久）“……那张登记副卡……好吧。她住的就是 404。打印表把它印成 403 了，房卡也是 C404。”'
+        },
         lose: '这跟我说的有什么关系？拿能对上的东西来。'
       },
       {
@@ -807,6 +833,35 @@
     function sys(text) {
       var d = document.createElement('div'); d.className = 'chat-msg sys'; d.textContent = text; box.appendChild(d); box.scrollTop = box.scrollHeight;
     }
+    function pushLog(who, text, card) {
+      if (!Array.isArray(S.chatLog)) S.chatLog = [];
+      S.chatLog.push({ who: who, text: text, card: card || '' });
+      G.save();
+    }
+    function hasLogCard(card) {
+      for (var i = 0; i < (S.chatLog || []).length; i++) if (S.chatLog[i] && S.chatLog[i].card === card) return true;
+      return false;
+    }
+    if (!Array.isArray(S.chatLog)) S.chatLog = [];
+    
+    var migrated = false;
+    CARDS.forEach(function (c) {
+      if (S.flags['chat' + c.id] && !hasLogCard(c.id)) {
+        S.chatLog.push({ who: 'me', text: c.q.replace(/^“|”$/g, ''), card: c.id });
+        S.chatLog.push({ who: 'them', text: c.win, card: c.id });
+        migrated = true;
+      }
+    });
+    if (S.flags.lgdConfess && !S.chatLog.some(function (m) { return m && m.who === 'sys' && m.card === 'confess'; })) {
+      S.chatLog.push({ who: 'sys', text: CONFESS_TEXT, card: 'confess' }); migrated = true;
+    }
+    if (S.flags.law44Done && !hasLogCard('law44')) { S.chatLog.push({ who: 'them', text: LAW_WIN, card: 'law44' }); migrated = true; }
+    if (migrated) G.save();
+    
+    S.chatLog.forEach(function (m) {
+      if (!m || !m.text) return;
+      if (m.who === 'me') me(m.text); else if (m.who === 'them') them(m.text); else sys(m.text);
+    });
     CARDS.forEach(function (c) {
       var div = document.createElement('div'); div.className = 'review'; div.id = 'chcard-' + c.id;
       div.innerHTML = '<div class="who"><span><b>质询 ' + c.id + '</b></span><span class="small muted">向林国栋出示证据</span></div>' +
@@ -820,14 +875,19 @@
       $('#ch-btn-' + c.id).addEventListener('click', function () {
         var v = sel.value;
         if (!v) { G.setMsg('#ch-msg-' + c.id, '先选一件证据。', false); return; }
-        me(c.q.replace(/^“|”$/g, ''));
+        var qtext = c.q.replace(/^“|”$/g, '');
+        me(qtext);
         if (c.ok.indexOf(v) < 0) { them(c.lose); G.setMsg('#ch-msg-' + c.id, '证据不对。', false); return; }
         if (c.need && !S.flags[c.need]) { them(c.needMsg); G.setMsg('#ch-msg-' + c.id, '证据不对。', false); return; }
-        flag('chat' + c.id); them(c.win); G.setMsg('#ch-msg-' + c.id, '✅ 他承认了。', true);
+        var winText = (c.winBy && c.winBy[v]) ? c.winBy[v] : c.win;
+        flag('chat' + c.id);
+        pushLog('me', qtext, c.id); them(winText); pushLog('them', winText, c.id);
+        G.setMsg('#ch-msg-' + c.id, '✅ 他承认了。', true);
         sel.disabled = true; $('#ch-btn-' + c.id).disabled = true;
         if (S.flags.chat1 && S.flags.chat2 && S.flags.chat3 && !S.flags.lgdConfess) {
           flag('lgdConfess');
-          sys('— 林国栋已作证：2014-10-04 03:52:40，他听见宋遥在电话里说“是 404”，但没有纠正消防员。 —');
+          pushLog('sys', CONFESS_TEXT, 'confess');
+          sys(CONFESS_TEXT);
           note('林国栋承认：2014-10-04 凌晨他听见宋遥在电话里说“是 404，把布草架挪开就是 404”，因郑世昌摇头而没有纠正消防员。他同意在公开档案上签名作证。');
         }
       });
@@ -839,14 +899,21 @@
       }).catch(function () { G.setMsg('#law44-msg', '无法打开附件，请重试。', false); });
     }
     on('#law44-btn', 'click', function () {
-      var v = ($('#law44-pwd').value || '').trim();
-      if (!v) { G.setMsg('#law44-msg', '请输入条款号。', false); return; }
+      var raw = ($('#law44-pwd').value || '').trim();
+      if (!raw) { G.setMsg('#law44-msg', '请输入条款号。', false); return; }
+      var v = G.normalizeArticle(raw);
       G.checkPwd(v, 'law44').then(function (ok) {
         if (!ok) { G.setMsg('#law44-msg', '条款号不对。', false); return; }
-        flag('law44Done');
-        G.setMsg('#law44-msg', '✓ 条款已出示。他盯着那句话看了很久。', true);
-        them('……四十四条。“现场工作人员应当立即组织、引导在场人员疏散。”……这一条从我 2008 年进酒店那天起就没变过，不是没人教过我。那晚广播放着“请留在房内”，我一句话都没纠正。你要的那封信，我 2017 年写好了没敢寄——就在 OA 人事草稿箱里。');
-        note('法条质询（第 44 条）突破林国栋心理防线：现行《消防法》第 44 条规定现场工作人员应立即组织、引导疏散；林国栋交出 2017 年未寄出的离职信草稿（已展开在本页下方）。');
+        var first = !S.flags.law44Done;
+        if (first) {
+          flag('law44Done');
+          pushLog('them', LAW_WIN, 'law44');
+          G.setMsg('#law44-msg', '✓ 条款已出示。他盯着那句话看了很久。', true);
+          them(LAW_WIN);
+          note('法条质询（第 44 条）突破林国栋心理防线：现行《消防法》第 44 条规定现场工作人员应立即组织、引导疏散；林国栋交出 2017 年未寄出的离职信草稿（已展开在本页下方）。');
+        } else {
+          G.setMsg('#law44-msg', '已完成法条质询，可再次输入条款号查看附件。', true);
+        }
         openLetter(v);
         $('#law44-letter-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
@@ -1105,6 +1172,8 @@
         $$('#st3-choices .map-choice').forEach(function (x) { x.classList.toggle('sel', x.dataset.k === 'a'); });
         $('#st3-card').value = 'C404'; $('#st3-pass').value = '先画门，再画墙';
       }
+      var st3Btn = $('#st3-btn');
+      if (st3Btn) st3Btn.disabled = !S.flags.cleanupStopped;
       drawMap(); if (S.flags.routeDrawn && S.route) drawRoute(S.route);
     }
 
@@ -1144,6 +1213,16 @@
         } else G.setMsg('#st3-msg', '所填信息有误。', false);
       });
     });
+    ['#st3-card', '#st3-pass'].forEach(function (sel) {
+      var el = $(sel); if (!el) return;
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var b = $('#st3-btn');
+          if (b && !b.disabled) b.click();
+        }
+      });
+    });
     on('#st5-btn', 'click', function () {
       if (!(S.flags.cleanupStopped && S.flags.evidenceLocked && S.flags.doorPlaced && S.flags.routeDrawn)) return;
       flag('sharePublished');
@@ -1151,9 +1230,15 @@
       location.replace(G.ROOT + 'share/record/');
     });
     on('#bad-btn', 'click', function () {
-      if (!confirm('确认“无异常”并结算尾款 ¥800？此操作不可撤销。')) return;
-      S.ending = 'notfound'; G.save();
-      location.replace(G.ROOT + 'endings/notfound/');
+      G.confirmBox({
+        title: '确认无异常并结算尾款',
+        text: '确认“无异常”并结算尾款 ¥800？此操作不可撤销。',
+        okText: '确认结算', cancelText: '取消', danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        S.ending = 'notfound'; G.save();
+        location.replace(G.ROOT + 'endings/notfound/');
+      });
     });
     refresh();
   });

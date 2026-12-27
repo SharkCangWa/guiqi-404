@@ -24,7 +24,7 @@
   ];
 
   var DEFAULT_STATE = function () {
-    return { v: 1, name: '', flags: {}, evidence: [], notes: [], ending: '', seen: {}, unreadNotes: 0, flowStage: -1 };
+    return { v: 1, name: '', flags: {}, evidence: [], notes: [], ending: '', seen: {}, unreadNotes: 0, flowStage: -1, chatLog: [] };
   };
   var S = null;
   try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
@@ -33,6 +33,7 @@
   if (!S.evidence) S.evidence = [];
   if (!S.notes) S.notes = [];
   if (!S.seen) S.seen = {};
+  if (!Array.isArray(S.chatLog)) S.chatLog = [];
   if (typeof S.unreadNotes !== 'number') S.unreadNotes = 0;
   if (typeof S.flowStage !== 'number') S.flowStage = -1;
   if (S.hints) delete S.hints;
@@ -64,6 +65,17 @@
   function norm(v) {
     return String(v == null ? '' : v).trim().toLowerCase()
       .replace(/[\s，。、,.!！?？;；:：'"“”‘’()（）\-_]/g, '');
+  }
+  
+  function normalizeArticle(v) {
+    var s = String(v == null ? '' : v).trim().toLowerCase();
+    s = s.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    s = s.replace(/[\s，。、,.!！?？;；:：'"“”‘’()（）\-_《》〈〉【】\[\]]/g, '');
+    s = s.replace(/^中华人民共和国消防法/, '').replace(/^消防法/, '');
+    s = s.replace(/^第/, '').replace(/条$/, '');
+    if (s === '二十八') return '28';
+    if (s === '四十四') return '44';
+    return s;
   }
   function sha256hex(str) {
     if (window.crypto && window.crypto.subtle && window.isSecureContext) {
@@ -107,6 +119,33 @@
 
   
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  
+  function confirmBox(opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      var back = document.createElement('div');
+      back.className = 'gj-modal-back'; back.id = 'gj-modal';
+      back.innerHTML = '<div class="gj-modal" role="dialog" aria-modal="true" aria-labelledby="gj-modal-title">' +
+        '<div class="gj-modal-hd" id="gj-modal-title">' + esc(opts.title || '请确认') + '</div>' +
+        '<div class="gj-modal-bd">' + esc(opts.text || '') + '</div>' +
+        '<div class="gj-modal-ft"><button type="button" class="gj-btn ghost" id="gj-modal-cancel">' + esc(opts.cancelText || '取消') + '</button>' +
+        '<button type="button" class="gj-btn ' + (opts.danger ? 'danger' : '') + '" id="gj-modal-ok">' + esc(opts.okText || '确认') + '</button></div></div>';
+      document.body.appendChild(back);
+      function close(v) {
+        if (back.parentNode) back.parentNode.removeChild(back);
+        document.removeEventListener('keydown', onkey);
+        resolve(v);
+      }
+      function onkey(e) {
+        if (e.key === 'Escape') { e.preventDefault(); close(false); }
+      }
+      document.getElementById('gj-modal-ok').addEventListener('click', function () { close(true); });
+      document.getElementById('gj-modal-cancel').addEventListener('click', function () { close(false); });
+      back.addEventListener('click', function (e) { if (e.target === back) close(false); });
+      document.addEventListener('keydown', onkey);
+      document.getElementById(opts.danger ? 'gj-modal-cancel' : 'gj-modal-ok').focus();
+    });
+  }
   var helperBuilt = false, curTab = 'ev';
 
   function buildHelper() {
@@ -200,6 +239,7 @@
               var obj = JSON.parse(decodeURIComponent(escape(atob(this.value.trim()))));
               if (!obj || obj.v !== 1) throw new Error('bad');
               S = obj; if (!S.flags) S.flags = {}; if (!S.evidence) S.evidence = []; if (!S.notes) S.notes = []; if (!S.seen) S.seen = {};
+              if (!Array.isArray(S.chatLog)) S.chatLog = [];
               if (typeof S.unreadNotes !== 'number') S.unreadNotes = 0;
               if (typeof S.flowStage !== 'number') S.flowStage = -1;
               if (S.hints) delete S.hints;
@@ -210,10 +250,29 @@
       }
     });
     document.getElementById('gj-reset-btn').addEventListener('click', function () {
-      if (confirm('确定重置本机工单记录，从签到台重新开始吗？')) {
-        S = DEFAULT_STATE(); save(); location.replace(ROOT || './');
-      }
+      confirmBox({ title: '重置本机工单记录', text: '确定重置本机工单记录，从签到台重新开始吗？', okText: '确认重置', cancelText: '取消', danger: true }).then(function (ok) {
+        if (ok) { S = DEFAULT_STATE(); save(); location.replace(ROOT || './'); }
+      });
     });
+    
+    var lastY = window.scrollY || 0;
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY || 0;
+      if (Math.abs(y - lastY) < 8) return;
+      if (y > lastY + 8 && y > 120) fab.classList.add('tuck');
+      else if (y < lastY - 8) fab.classList.remove('tuck');
+      lastY = y;
+    }, { passive: true });
+    
+    var navToggle = document.getElementById('oa-nav-toggle');
+    if (navToggle) {
+      navToggle.addEventListener('click', function () {
+        var side = document.getElementById('oa-side');
+        if (!side) return;
+        var open = side.classList.toggle('open');
+        navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
   }
 
   
@@ -448,9 +507,9 @@
       while (t && t !== document && !(t.hasAttribute && t.hasAttribute('data-reset-run'))) t = t.parentNode;
       if (t && t !== document) {
         e.preventDefault();
-        if (confirm('确定重置本机工单记录，从签到台重新开始吗？')) {
-          S = DEFAULT_STATE(); save(); location.replace(ROOT || './');
-        }
+        confirmBox({ title: '重置本机工单记录', text: '确定重置本机工单记录，从签到台重新开始吗？', okText: '确认重置', cancelText: '取消', danger: true }).then(function (ok) {
+          if (ok) { S = DEFAULT_STATE(); save(); location.replace(ROOT || './'); }
+        });
       }
     });
   });
@@ -504,9 +563,9 @@
 
   window.GJ = {
     ROOT: ROOT, state: function () { return S; }, save: save, has: has, setFlag: setFlag, addEvidence: addEvidence, hasEvidence: hasEvidence,
-    addNote: addNote, EVIDENCE: EVIDENCE, checkPwd: checkPwd, decrypt: decrypt, norm: norm, toast: toast,
+    addNote: addNote, EVIDENCE: EVIDENCE, checkPwd: checkPwd, decrypt: decrypt, norm: norm, normalizeArticle: normalizeArticle, toast: toast,
     qs: qs, qsa: qsa, on: on, go: go, safeNext: safeNext, requireOa: requireOa, requireName: requireName, setName: setName,
-    show: show, setMsg: setMsg, fmtSub: fmtSub, refreshHelper: refreshHelper, esc: esc,
+    show: show, setMsg: setMsg, fmtSub: fmtSub, refreshHelper: refreshHelper, esc: esc, confirmBox: confirmBox,
     getFlow: computeFlow, flowHTML: flowHTML,
     resetState: function () { S = DEFAULT_STATE(); save(); }
   };
