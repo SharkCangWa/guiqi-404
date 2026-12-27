@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · 页面不存在</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23141a24'/%3E%3Crect x='18' y='9' width='28' height='46' rx='2' fill='%23c9a25a'/%3E%3Ccircle cx='41' cy='37' r='2.4' fill='%23141a24'/%3E%3Crect x='14' y='49' width='36' height='7' rx='2' fill='%23b02020'/%3E%3C/svg%3E">
+<!-- 本页面为虚构网页解谜游戏《404 号房间不存在》的 404 场景。 -->
+<!-- 旧版 404 房页没有删干净：hotel/unlisted/room-0404/ （rooms/404 早就没有页面了，所以才会落到这一页） -->
+<style>
+  html,body{margin:0;height:100%}
+  body{background:#0d0f13;color:#cfd6e0;font-family:Consolas,"Courier New","Microsoft YaHei",monospace;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;line-height:1.8}
+  .box{max-width:580px;width:100%}
+  .code{font-size:84px;letter-spacing:8px;color:#e8edf5;line-height:1;margin:0;font-weight:700}
+  .code span{color:#b02020}
+  h1{font-size:21px;margin:16px 0 8px;color:#f1f4f8;letter-spacing:2px;font-weight:600}
+  p{color:#8b97a8;font-size:14px;margin:8px 0}
+  .path{background:#151a22;border:1px solid #27303d;padding:8px 12px;font-size:12px;color:#7fd0a0;word-break:break-all;margin:16px 0}
+  a{color:#8fb8ff;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .links{margin-top:18px;font-size:14px;line-height:2.2}
+  .tiny{font-size:11px;color:#4e5a6b;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="box">
+  <p class="code">4<span>0</span>4</p>
+  <h1 id="t">页面不存在</h1>
+  <p id="d">您访问的页面走丢了，或者它从来就没有存在过。</p>
+  <div class="path" id="p"></div>
+  <div class="links" id="links"></div>
+  <p class="tiny">HTTP 404 · 服务器是诚实的：找不到就是找不到。</p>
+</div>
+<script>
+(function(){
+  var p = location.pathname;
+  var base = p.indexOf('/guiqi-404/') >= 0 ? '/guiqi-404/' : '/';
+  // 兼容玩家手敲旧 .html 链接：若指向无后缀页面则一次性跳转（不存在则防循环留在 404）
+  try {
+    if (/[.]html?$/i.test(p) && !/[/]404[.]html$/i.test(p)) {
+      var clean = p.replace(/[/]index[.]html?$/i, '/').replace(/[.]html?$/i, '/');
+      var k = 'gj_legacy404_' + clean;
+      if (!sessionStorage.getItem(k)) {
+        sessionStorage.setItem(k, '1');
+        location.replace(clean + location.search + location.hash);
+        return;
+      }
+    }
+  } catch (e) {}
+  document.getElementById('p').textContent = 'GET ' + p + ' → 404 Not Found';
+  var is404 = /404/.test(p) || /rooms\/404/.test(p);
+  if (is404) {
+    document.getElementById('t').textContent = '404 号房间不存在';
+    document.getElementById('d').textContent = '您查找的客房不存在，或已被移动、删除。本店登记在册的客房共 39 间。';
+    document.title = '404 号房间不存在';
+  }
+  document.getElementById('links').innerHTML =
+    '<a href="' + base + 'hotel/">← 返回 归栖旅馆官网</a><br>' +
+    '<a href="' + base + 'hotel/rooms/">查看在售房型（39 间）</a><br>' +
+    '<a href="' + base + '">平台签到台</a><br>' +
+    '<a href="' + base + 'desk/">档案员工作台</a>';
+})();
+</script>
+</body>
+</html>

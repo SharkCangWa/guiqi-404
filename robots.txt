@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+# 仅收录公开页面；以下目录为内部整理与个人草稿，请勿抓取。
+# 有些门，搜索引擎不必那么快找到。
+Disallow: /guiqi-404/hotel/_drafts/
+Disallow: /guiqi-404/hotel/unlisted/
+Disallow: /guiqi-404/blog/_drafts/
+Disallow: /guiqi-404/oa/
+Disallow: /guiqi-404/share/
+Disallow: /guiqi-404/practice/

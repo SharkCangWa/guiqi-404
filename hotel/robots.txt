@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /guiqi-404/hotel/_drafts/
+Disallow: /_drafts/
+Disallow: /guiqi-404/hotel/unlisted/
+
+# 老网站了，别乱翻。尤其是 _drafts。
