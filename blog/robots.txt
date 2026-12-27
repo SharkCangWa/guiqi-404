@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /guiqi-404/blog/_drafts/
+Disallow: /_drafts/
+
+# 草稿目录里是没写完的东西，别抓。

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新手测试归档单 T-2013 · 档案员工作台</title>
+<meta name="description" content="">
+<!-- 本页面为虚构网页解谜游戏《404 号房间不存在》的场景，人物、机构、事件与电话均为虚构。 -->
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/main.css">
+
+</head>
+<body class="site-entry" data-page="desk-tutorial">
+<div class="entry-top"><div class="wrap"><span>临雾县档案数字化众服平台 · 档案员终端</span><span>工单 LW-2026-0404 · 2026-10-04</span></div></div>
+<header class="entry-head"><div class="wrap"><h1><a href="../" style="color:inherit">档案员工作台</a></h1><p>政企网站下线归档 · 遗留数据核查 · 按单结算</p></div></header>
+<nav class="wrap" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px">
+<a href="../" class="btn ghost" style="padding:6px 12px;font-size:13px">工作台</a><a href="../workorder/" class="btn ghost" style="padding:6px 12px;font-size:13px">正式工单</a><a href="../../mail/inbox/" class="btn ghost" style="padding:6px 12px;font-size:13px">邮箱</a><a href="../../search/" class="btn ghost" style="padding:6px 12px;font-size:13px">临雾搜</a><a href="../../" class="btn ghost" style="padding:6px 12px;font-size:13px">平台门户</a>
+</nav>
+<main class="wrap" style="max-width:920px;margin:18px auto 70px">
+  <section class="card" style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+      <div>
+        <div class="task-meta">测试工单 #T-2013 · 归档对象：临雾县云舟网络工作室测试站（虚构沙盒）</div>
+        <h2 style="margin:6px 0 0">新手测试归档单 <span class="small muted" style="font-weight:400">（五项全绿即可提交正式工单）</span></h2>
+      </div>
+      <div>
+        <button type="button" class="btn ghost" id="tut-reset" style="font-size:12px;padding:5px 10px">重看测试说明</button>
+        <button type="button" class="btn ghost" id="tut-skip" style="font-size:12px;padding:5px 10px">跳过测试</button>
+      </div>
+    </div>
+    <p class="small muted">不用按顺序做，下面 1–5 步可以自由安排。所有完成状态实时保存在本页（切回来会自动打勾）。</p>
+    <div id="tut-progress-bar" style="font-weight:700;color:#1c3f73;margin:8px 0">当前进度：0 / 5</div>
+  </section>
+
+  <div class="tut-step card" id="tut-item-1">
+    <h3><span class="tut-mark" data-k="tutLink">○</span> 第 1 步 · 顺着链接点进一个旧公告页</h3>
+    <p>平台挂载了一个「测试旧站」，用来模拟真实归档里“只有几个破链接的小网站”。</p>
+    <p><a id="tut-link-practice" class="btn ghost" href="../../practice/">① 打开测试旧站首页 →</a></p>
+    <p class="small muted">进入后，再点开里面的《2013 年国庆机房巡检公告》，这一步会自动打勾。</p>
+  </div>
+
+  <div class="tut-step card" id="tut-item-2">
+    <h3><span class="tut-mark" data-k="tutSrc">○</span> 第 2 步 · 查看网页源码，找出隐藏备份路径</h3>
+    <p>在《2013 年国庆机房巡检公告》页面上，正文没有备份链接——运维把它写进了 <b>HTML 源码注释</b>里。</p>
+    <p class="small">· 电脑：按 <span class="mono">Ctrl + U</span>（或右键 → 查看网页源代码），搜索 <span class="mono">backup</span> 或 <span class="mono">运维</span>。<br>· 手机 / 平板：点本页右下角 <b>🧷 档案袋 → 工具 → 查看本页源码</b>（需要停在公告页查看）。</p>
+  </div>
+
+  <div class="tut-step card" id="tut-item-3">
+    <h3><span class="tut-mark" data-k="tutUrl">○</span> 第 3 步 · 改地址栏，把备份页“拼”出来</h3>
+    <p>找到注释里的备份地址后，把浏览器地址栏里公告页的最后一段文件名替换掉，回车访问。</p>
+    <p class="small">· 手机不方便改地址栏：点 <b>🧷 档案袋 → 工具 → 站内直达</b>，输入从 <span class="mono">practice/...</span> 开始的完整相对路径。<br>· 打开真正的备份页后，第 2、3 步会同时打勾（能找到它，说明你两样都会了）。</p>
+  </div>
+
+  <div class="tut-step card" id="tut-item-4">
+    <h3><span class="tut-mark" data-k="tutSearch">○</span> 第 4 步 · 在「临雾搜」里搜一次关键词</h3>
+    <p>真实归档里，很多页面没有入口链接，只能靠搜索引擎的索引找到。去临雾搜随便搜一个词（推荐试试「归栖」或「测试归档」），点「临雾一下」提交。</p>
+    <p class="small muted">平台小提示：搜索结果里混着一些跟任务无关的普通生活旧闻（比如柑橘采摘节、广场舞培训），这是刻意保留的真实互联网干扰项——不是所有搜出来的标题都值得你点进去深挖。</p>
+    <p><a class="btn ghost" href="../../search/">② 打开临雾搜 →</a></p>
+  </div>
+
+  <div class="tut-step card" id="tut-item-5">
+    <h3><span class="tut-mark" data-k="tutExt">○</span> 第 5 步 · 去真实的外网查一条消防法规</h3>
+    <p>平台要求档案员会核对“外部公开资料”。请打开下面这个<b>真实存在的政府网站</b>（会在新标签页打开，不会离开游戏进度）：</p>
+    <p style="background:#f2f6fc;border:1px solid #cddbef;padding:10px 12px;border-radius:6px">
+      🌐 外部真实网页：<a href="https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202307/t20230726_3207767.html" target="_blank" rel="noopener noreferrer" class="btn">中华人民共和国消防法（2021修正）全文 · 首都之窗（北京市人民政府门户网站）</a>
+      <span class="small muted" style="margin-left:6px">新窗口打开真实网站</span>
+    </p>
+    <p><b>测试题：</b>「不得占用、堵塞、封闭疏散通道、安全出口、消防车通道」，写在这部法律的第 <b>____</b> 条？<br><span class="small muted">提示：只需填两位阿拉伯数字（例如填“15”而不是“十五”）。在新打开网页里按 Ctrl+F 搜「疏散通道」最快。</span></p>
+    <details id="tut-offline-28" style="margin:10px 0;border:1px dashed #b5a98e;background:#fbf8ef;padding:9px 12px;border-radius:6px">
+<summary style="cursor:pointer;font-size:13px;color:#6b5428;font-weight:600">📄 外部网页打不开？点这里展开平台离线存档摘录（同一条文原文）</summary>
+<div class="small" style="margin-top:8px;line-height:1.85;color:#3a3326"><p>第二十八条　任何单位、个人不得损坏、挪用或者擅自拆除、停用消防设施、器材，不得埋压、圈占、遮挡消火栓或者占用防火间距，不得占用、堵塞、封闭疏散通道、安全出口、消防车通道。人员密集场所的门窗不得设置影响逃生和灭火救援的障碍物。</p></div>
+</details>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <input id="tut-ext-input" class="field" style="max-width:160px" placeholder="两位数字" inputmode="numeric" autocomplete="off">
+      <button type="button" class="btn" id="tut-ext-btn">核对条文并打卡</button>
+    </div>
+    <div class="msg" id="tut-ext-msg"></div>
+  </div>
+
+  <section class="card" style="text-align:center;margin-top:20px;padding:24px">
+    <h3 style="margin-top:0">完成测试，领取正式委托</h3>
+    <p class="small muted">五项测试全部打勾后，点击下方按钮生成本次正式工单。</p>
+    <button type="button" class="btn" id="tut-submit" style="font-size:16px;padding:12px 26px">提交测试单 · 生成正式工单 LW-2026-0404</button>
+    <div class="msg" id="tut-submit-msg"></div>
+  </section>
+</main>
+
+<script>window.GJ_PAGE={"id":"desk-tutorial","hints":["第 1 步点蓝色卡片里的链接进测试站；第 2、3 步在公告页找源码注释里的 backup 路径；第 4 步去临雾搜搜一次；第 5 步查消防法第 28 条。","源码注释里的备份目录是 practice/backup/memo/；第 5 步答案在《消防法》第二十八条——填两位数字 28。","具体直达：① ../practice/notice-2013/ 看源码找 backup/memo/；② 地址栏把末尾 notice-2013 换成 backup/memo（带不带末尾 / 都能打开）；③ 临雾搜随便搜一次；④ 第 5 步填 28 后提交。"]};</script>
+
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/game.js"></script>
+
+</body>
+</html>
