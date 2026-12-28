@@ -24,7 +24,7 @@
   ];
 
   var DEFAULT_STATE = function () {
-    return { v: 1, name: '', flags: {}, evidence: [], notes: [], ending: '', seen: {}, unreadNotes: 0, flowStage: -1, chatLog: [] };
+    return { v: 1, name: '', flags: {}, evidence: [], notes: [], ending: '', seen: {}, unreadNotes: 0, flowStage: -1, chatLog: [], muted: false, searchHistory: [] };
   };
   var S = null;
   try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
@@ -36,7 +36,24 @@
   if (!Array.isArray(S.chatLog)) S.chatLog = [];
   if (typeof S.unreadNotes !== 'number') S.unreadNotes = 0;
   if (typeof S.flowStage !== 'number') S.flowStage = -1;
+  if (typeof S.muted !== 'boolean') S.muted = false;
+  if (!Array.isArray(S.searchHistory)) S.searchHistory = [];
   if (S.hints) delete S.hints;
+
+  var CORE_DOSSIERS = [
+    { id: 'hotel-room404', label: '404 旧房页' },
+    { id: 'arch-2013', label: '2013 年房价快照' },
+    { id: 'arch-20141004', label: '2014-10-04 草稿快照' },
+    { id: 'arch-20141005', label: '2014-10-05 正式公告' },
+    { id: 'blog-sketch', label: '宋遥手绘实测图' },
+    { id: 'blog-private', label: '博客私密文章', flag: 'privRead' },
+    { id: 'mail-qin', label: '秦老师退信', flag: 'mailQinRead' },
+    { id: 'mail-song', label: '宋遥家书', flag: 'songRead' },
+    { id: 'oa-maintenance-v1', label: '维保 v1 工单' },
+    { id: 'oa-cctv-ch04', label: 'CH04 监控帧' },
+    { id: 'oa-tapes-play', label: 'TAPE-B 录音', flag: 'heardCall' },
+    { id: 'oa-records-annex', label: '事故说明第 9–11 页', flag: 'reportRestored' }
+  ];
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
   function has(f) { return !!S.flags[f]; }
@@ -44,6 +61,37 @@
     if (v === undefined) v = true;
     if (S.flags[f] === v) return false;
     S.flags[f] = v; save(); return true;
+  }
+  function addSearchHistory(term) {
+    term = String(term == null ? '' : term).trim();
+    if (!term) return;
+    S.searchHistory = (S.searchHistory || []).filter(function (x) { return x !== term; });
+    S.searchHistory.unshift(term);
+    if (S.searchHistory.length > 8) S.searchHistory.length = 8;
+    save();
+  }
+  function clearSearchHistory() { S.searchHistory = []; save(); }
+  function syncAudio() {
+    var list = document.querySelectorAll('audio');
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      a.muted = !!S.muted;
+      if (S.muted && !a.paused) { try { a.pause(); } catch (e) { } }
+    }
+    var m = document.getElementById('gj-mute');
+    if (m) {
+      var mt = S.muted ? '🔇 已静音' : '🔊 声音';
+      var mtitle = S.muted ? '全站静音已开启，点击恢复声音' : '全站声音已开启，点击静音';
+      var mp = S.muted ? 'true' : 'false';
+      if (m.textContent !== mt) m.textContent = mt;
+      if (m.getAttribute('aria-pressed') !== mp) m.setAttribute('aria-pressed', mp);
+      if (m.title !== mtitle) m.title = mtitle;
+      m.classList.toggle('off', !!S.muted);
+    }
+  }
+  function toggleMute() {
+    S.muted = !S.muted; save(); syncAudio();
+    toast(S.muted ? '已开启全站静音：录音与广播不会播放。点右下角「已静音」可恢复。' : '已开启全站声音：录音与广播需要手动点击播放。');
   }
   function addEvidence(id) {
     if (S.evidence.indexOf(id) < 0) {
@@ -86,8 +134,14 @@
     
     return Promise.reject(new Error('系统暂不可用，请刷新后重试。'));
   }
+  
+  function normalizeOverride(v) {
+    var s = norm(v).replace(/[《》〈〉【】\[\]]/g, '');
+    if (s === '先画门再画墙名字要写对门在哪边家就在哪边') return '先画门再画墙';
+    return s;
+  }
   function checkPwd(input, key) {
-    return sha256hex(norm(input)).then(function (h) { return h === HASHES[key]; }).catch(function () { return false; });
+    return sha256hex(key === 'override' ? normalizeOverride(input) : norm(input)).then(function (h) { return h === HASHES[key]; }).catch(function () { return false; });
   }
 
   
@@ -152,6 +206,10 @@
     if (helperBuilt) return;
     helperBuilt = true;
     var fab = document.createElement('button');
+    var mute = document.createElement('button');
+    mute.id = 'gj-mute'; mute.type = 'button'; mute.setAttribute('aria-pressed', 'false'); mute.textContent = '🔊 声音';
+    mute.addEventListener('click', toggleMute);
+    document.body.appendChild(mute);
     fab.id = 'gj-fab'; fab.type = 'button'; fab.innerHTML = '🧷 档案袋<span class="n" id="gj-n"></span>';
     document.body.appendChild(fab);
     var d = document.createElement('aside');
@@ -187,7 +245,7 @@
       '<button type="button" class="gj-btn ghost" id="gj-import-btn">导入本机记录</button>' +
       '<button type="button" class="gj-btn danger" id="gj-reset-btn">重置本机记录</button>' +
       '<div class="gj-tiny" id="gj-save-box" style="margin-top:8px;word-break:break-all"></div>' +
-      '<hr class="gj-sep"><div class="gj-tiny">进度自动保存在本浏览器。换设备请用“导出本机记录”。</div>' +
+      '<hr class="gj-sep"><div class="gj-tiny">进度只保存在本浏览器，清除浏览器数据或更换设备会丢失；换设备或清理前请先用“导出本机记录”备份。</div>' +
       '</div></div>';
     document.body.appendChild(d);
     fab.addEventListener('click', function () { d.classList.toggle('open'); refreshHelper(); });
@@ -242,8 +300,10 @@
               if (!Array.isArray(S.chatLog)) S.chatLog = [];
               if (typeof S.unreadNotes !== 'number') S.unreadNotes = 0;
               if (typeof S.flowStage !== 'number') S.flowStage = -1;
+              if (typeof S.muted !== 'boolean') S.muted = false;
+              if (!Array.isArray(S.searchHistory)) S.searchHistory = [];
               if (S.hints) delete S.hints;
-              save(); toast('本机记录已导入，正在刷新…'); setTimeout(function () { location.reload(); }, 600);
+              save(); syncAudio(); toast('本机记录已导入，正在刷新…'); setTimeout(function () { location.reload(); }, 600);
             } catch (e) { toast('记录码无效'); }
           }
         });
@@ -404,12 +464,24 @@
     for (var i = 0; i < items.length; i++) if (items[i].done) doneCount++;
     var branches = [
       { label: '法条质询《未寄出的离职信》（可选）', done: !!f.law44Done },
-      { label: '老陈 03:47 报警更正帖（可选）', done: !!f.chenThreadDone }
+      { label: '老陈 03:47 报警更正帖（可选）', done: !!f.chenThreadDone },
+      { label: '事故复盘 · 时间线重建（可选）', done: !!f.reviewTimelineDone },
+      { label: '事故复盘 · 证据—结论配对（可选）', done: !!f.reviewEvidenceDone },
+      { label: '秦松柏老师回信（可选）', done: !!f.mailReplyDone },
+      { label: '2015 年消防复查验收表（可选）', done: !!f.recheckRead },
+      { label: '403 房客回忆帖（可选）', done: !!f.bbsT1096Read }
     ];
+    var coreRead = 0;
+    for (var c = 0; c < CORE_DOSSIERS.length; c++) {
+      var cd = CORE_DOSSIERS[c];
+      if (cd.flag ? !!f[cd.flag] : !!seen[cd.id]) coreRead++;
+    }
+    var reviewDone = (f.reviewTimelineDone ? 1 : 0) + (f.reviewEvidenceDone ? 1 : 0);
     var pct = Math.round(((idx + (items.length ? doneCount / items.length : 0)) / stages.length) * 100);
     return {
       idx: idx, total: stages.length, stages: stages, stage: st, items: items, doneCount: doneCount,
       branches: branches, showBranches: !!(f.oaLogin || idx >= 2),
+      coreRead: coreRead, coreTotal: CORE_DOSSIERS.length, reviewDone: reviewDone, reviewTotal: 2,
       next: st.next(), advice: st.advice, endingName: endingName, finished: finished,
       pct: Math.max(4, Math.min(100, pct)), evidenceCount: evN
     };
@@ -421,7 +493,7 @@
     h += '<div class="gj-flow-head"><div class="gj-flow-kicker">' + (flow.finished ? '归档完成' : '当前阶段') + '</div>' +
       '<div class="gj-flow-title">' + esc(flow.stage.title) + '</div>' +
       '<div class="gj-flow-bar"><span style="width:' + flow.pct + '%"></span></div>' +
-      '<div class="gj-flow-meta">第 ' + (flow.idx + 1) + ' / ' + flow.total + ' 阶段 · 证据 ' + flow.evidenceCount + ' / 6</div></div>';
+      '<div class="gj-flow-meta">第 ' + (flow.idx + 1) + ' / ' + flow.total + ' 阶段 · 已阅核心档案 ' + flow.coreRead + ' / ' + flow.coreTotal + ' · 证据 ' + flow.evidenceCount + ' / 6 · 复盘 ' + flow.reviewDone + ' / ' + flow.reviewTotal + '</div></div>';
     if (flow.next && flow.next.length) {
       h += '<div class="gj-flow-next"><div class="gj-flow-label">下一步方向</div><div class="gj-flow-advice">' + esc(flow.advice) + '</div><div class="gj-flow-actions">';
       for (var i = 0; i < flow.next.length; i++) {
@@ -491,6 +563,7 @@
       '<a class="gj-btn ghost" style="text-decoration:none" href="' + ROOT + 'desk/tutorial/">新手测试单</a></div>' +
       '<div class="gj-tiny" style="margin-top:8px">阶段清单只记录核查进度与待办方向，具体内容以原始页面为准；你可以按任意顺序继续核查。</div>';
     document.getElementById('gj-pane-prog').innerHTML = pr;
+    syncAudio();
   }
 
   function ready(fn) {
@@ -501,7 +574,17 @@
     if (seenId && !S.seen[seenId]) { S.seen[seenId] = 1; save(); }
     buildHelper();
     refreshHelper();
+    syncAudio();
     applyBackLinks();
+    document.addEventListener('play', function (e) {
+      if (e.target && e.target.tagName === 'AUDIO' && S.muted) {
+        try { e.target.pause(); } catch (err) { }
+        toast('已开启全站静音。点右下角「已静音」可恢复声音。');
+      }
+    }, true);
+    if (window.MutationObserver && document.body) {
+      new MutationObserver(function () { if (S.muted) syncAudio(); }).observe(document.body, { childList: true, subtree: true });
+    }
     document.addEventListener('click', function (e) {
       var t = e.target;
       while (t && t !== document && !(t.hasAttribute && t.hasAttribute('data-reset-run'))) t = t.parentNode;
@@ -563,9 +646,11 @@
 
   window.GJ = {
     ROOT: ROOT, state: function () { return S; }, save: save, has: has, setFlag: setFlag, addEvidence: addEvidence, hasEvidence: hasEvidence,
-    addNote: addNote, EVIDENCE: EVIDENCE, checkPwd: checkPwd, decrypt: decrypt, norm: norm, normalizeArticle: normalizeArticle, toast: toast,
+    addNote: addNote, EVIDENCE: EVIDENCE, checkPwd: checkPwd, decrypt: decrypt, norm: norm, normalizeArticle: normalizeArticle, normalizeOverride: normalizeOverride, toast: toast,
     qs: qs, qsa: qsa, on: on, go: go, safeNext: safeNext, requireOa: requireOa, requireName: requireName, setName: setName,
     show: show, setMsg: setMsg, fmtSub: fmtSub, refreshHelper: refreshHelper, esc: esc, confirmBox: confirmBox,
+    addSearchHistory: addSearchHistory, clearSearchHistory: clearSearchHistory, syncAudio: syncAudio, toggleMute: toggleMute,
+    coreDossiers: function () { return CORE_DOSSIERS.slice(); },
     getFlow: computeFlow, flowHTML: flowHTML,
     resetState: function () { S = DEFAULT_STATE(); save(); }
   };

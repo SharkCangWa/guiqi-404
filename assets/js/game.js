@@ -12,19 +12,68 @@
   function flag(k, v) { S.flags[k] = (v === undefined ? true : v); G.save(); }
   function note(t) { G.addNote(t); }
   function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
+  function mailReplyUnlocked() { return !!(S.flags.mailQinRead && S.flags.songRead && S.flags.reportRestored); }
+  function reviewReady() {
+    if (!S.flags.oaLogin) return false;
+    var evAll = G.EVIDENCE.every(function (e) { return G.hasEvidence(e.id); });
+    return !!(evAll && S.flags.chat1 && S.flags.chat2 && S.flags.chat3 && S.flags.reportRestored);
+  }
+  function timelineDoneSync() {
+    if (S.flags.reviewT1 && S.flags.reviewT2 && S.flags.reviewT3 && !S.flags.reviewTimelineDone) {
+      flag('reviewTimelineDone');
+      note('事故复盘：12 个时间点已按门禁、话务、监控与录音交叉核对并重建完成；可继续核对「证据—结论配对」。');
+    }
+  }
+  function reviewTimelineCount() { return (S.flags.reviewT1 ? 1 : 0) + (S.flags.reviewT2 ? 1 : 0) + (S.flags.reviewT3 ? 1 : 0); }
+  function firstUnfinishedTimeline() {
+    if (!S.flags.reviewT1) return 'review-timeline.html';
+    if (!S.flags.reviewT2) return 'review-timeline-2.html';
+    if (!S.flags.reviewT3) return 'review-timeline-3.html';
+    return 'review-timeline-result.html';
+  }
 
   
   handlers.entry = function () {
     var nameInput = $('#entry-name'), msg = $('#entry-msg');
-    function showAfter() {
+    var resumeOnLoad = !!S.name;
+    function showAfter(asResume) {
       G.show('#entry-sign', false); G.show('#entry-after', true);
-      var st = $('#entry-status'); if (st) st.textContent = '已签到：档案员「' + S.name + '」。任务进行中。';
+      var st = $('#entry-status');
+      if (st) st.textContent = '已签到：档案员「' + S.name + '」。任务进行中。';
+      var ret = $('#entry-return-box');
+      if (asResume && ret) {
+        G.show(ret, true);
+        var flow = G.getFlow ? G.getFlow() : null;
+        var prog = $('#entry-return-prog');
+        if (prog && flow) {
+          var line = '当前：第 ' + (flow.idx + 1) + ' / ' + flow.total + ' 阶段 · ' + flow.stage.title + '；已阅核心档案 ' + flow.coreRead + ' / ' + flow.coreTotal + '；证据 ' + flow.evidenceCount + ' / 6；复盘 ' + flow.reviewDone + ' / ' + flow.reviewTotal;
+          if (S.ending) line += '；已形成归档记录《' + flow.endingName + '》';
+          prog.textContent = line;
+        }
+        var title = $('#entry-return-title'); if (title) title.textContent = '本机已有归档记录 · 档案员「' + S.name + '」';
+        var resume = $('#entry-resume-btn');
+        var needBrief = !(S.flags.briefRead || S.flags.workorderUnlocked);
+        if (resume) {
+          resume.setAttribute('href', G.ROOT + (needBrief ? 'desk/brief/' : 'desk/index/'));
+          resume.textContent = needBrief ? '继续：先看项目简报 →' : (S.ending ? '返回档案员工作台 →' : '继续上次工单 →');
+        }
+        var rec = $('#entry-record-btn');
+        if (rec) {
+          if (S.ending) { rec.setAttribute('href', G.ROOT + 'endings/' + S.ending + '/'); rec.textContent = '查看归档记录《' + (flow ? flow.endingName : '归档') + '》'; }
+          else { rec.setAttribute('href', G.ROOT + 'desk/workorder/'); rec.textContent = '查看当前工单与进度'; }
+        }
+        var fb = $('#entry-first-box h3'); if (fb) fb.textContent = '或者从项目简报重新开始';
+        var bb = $('#entry-brief-btn'); if (bb) bb.textContent = '重看项目简报（约 30 秒）→';
+      } else if (ret) {
+        G.show(ret, false);
+      }
     }
-    if (S.name) { nameInput.value = S.name; showAfter(); }
+    if (S.name) { nameInput.value = S.name; showAfter(resumeOnLoad); }
     on('#entry-go', 'click', function () {
       var v = nameInput.value.trim();
       if (!v) { G.setMsg(msg, '请先写一个署名——它会写进归档确认单。', false); return; }
-      G.setName(v); flag('gotName'); showAfter(); G.toast('签到成功，欢迎你，' + v);
+      var wasNew = !S.name;
+      G.setName(v); flag('gotName'); showAfter(false); G.toast(wasNew ? '签到成功，欢迎你，' + v : '署名已更新，' + v);
     });
     nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#entry-go').click(); });
   };
@@ -101,15 +150,22 @@
   handlers['desk-index'] = function () {
     fillNames();
     var st = $('#hub-status');
+    var flow = G.getFlow ? G.getFlow() : null;
     var badges = [
+      ['当前阶段：' + (flow ? flow.stage.short : '—'), !!flow],
+      ['核心档案已阅：' + (flow ? flow.coreRead + ' / ' + flow.coreTotal : '—'), !!(flow && flow.coreRead >= flow.coreTotal)],
       ['核心证据：' + S.evidence.length + ' / 6', S.evidence.length >= 6],
       ['质询进度：' + [S.flags.chat1, S.flags.chat2, S.flags.chat3].filter(Boolean).length + ' / 3', !!(S.flags.chat1 && S.flags.chat2 && S.flags.chat3)],
+      ['事故复盘：' + (flow ? flow.reviewDone + ' / ' + flow.reviewTotal : '—'), !!(S.flags.reviewTimelineDone && S.flags.reviewEvidenceDone)],
       ['法条质询（补充核查）：' + (S.flags.law44Done ? '已完成' : '未完成'), !!S.flags.law44Done],
-      ['老陈更正帖（补充核查）：' + (S.flags.chenThreadDone ? '已查看' : '未查看'), !!S.flags.chenThreadDone]
+      ['老陈更正帖（补充核查）：' + (S.flags.chenThreadDone ? '已查看' : '未查看'), !!S.flags.chenThreadDone],
+      ['秦老师回信（补充核查）：' + (S.flags.mailReplyDone ? '已处理' : '未处理'), !!S.flags.mailReplyDone]
     ];
     if (st) st.innerHTML = badges.map(function (b) {
       return '<span style="font-size:12px;padding:4px 10px;border-radius:14px;background:' + (b[1] ? '#e6f4ea;color:#1e6b3a' : '#eef1f6;color:#4d5b70') + '">' + G.esc(b[0]) + '</span>';
     }).join('');
+    var ml = $('#hub-mail-link');
+    if (ml && mailReplyUnlocked()) ml.textContent = S.flags.mailReplyDone ? '📬 临时邮箱（3 封 · 退信已处理）' : '📬 临时邮箱（3 封 · 有 1 封待处理）';
     var hf = $('#hub-flow');
     if (hf && G.flowHTML) hf.innerHTML = G.flowHTML('hub');
     var pg = $('#hub-progress');
@@ -174,6 +230,18 @@
     $('#chen-pwd').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#chen-btn').click(); });
     if (S.flags.chenThreadDone) { $('#chen-pwd').placeholder = '请输入密码'; G.setMsg('#chen-msg', '已查看过本帖正文，如需再看请重新输入密码。', true); }
   };
+  handlers['bbs-t1096'] = function () {
+    if (!S.flags.bbsT1096Read) {
+      flag('bbsT1096Read');
+      note('论坛 2026 新帖（403 房客回忆）：2014 年国庆住 403，9 月 30 日入住、10 月 3 日 22:10 退房；几晚都听见隔壁有人咳嗽、挪椅子，敲墙还会被回敲；退房时前台多看了房卡一眼，说“你是 403，不是 404”。前厅老员工回帖确认 404 与 403 只隔一堵薄墙。');
+    }
+  };
+  handlers['arch-2015-recheck'] = function () {
+    if (!S.flags.recheck2015Seen) {
+      flag('recheck2015Seen');
+      note('2015-03-18 恢复营业公告（网页时光机快照）：称四层西端原 404 隔间已全部拆除、西侧疏散平台已恢复，2015-03-16 复查通过，3 月 18 日恢复营业（39 间）。');
+    }
+  };
   handlers['blog-index'] = function () {
     var q = new URLSearchParams(location.search);
     var cat = q.get('cat'), m = q.get('m'), tag = q.get('tag');
@@ -217,7 +285,67 @@
   handlers['arch-20141005'] = function () { note('2014-10-05 正式公告改口：称只有 39 间、从来没有 404 房，把火情说成“一层配电箱轻微冒烟”。'); };
   handlers['arch-2026'] = function () { };
   handlers['archive-index'] = function () { };
-  handlers['mail-inbox'] = function () { };
+  handlers['mail-inbox'] = function () {
+    var item = $('#mail-reply-item'); if (!item) return;
+    if (!mailReplyUnlocked()) { G.show(item, false); return; }
+    G.show(item, true);
+    if (S.flags.mailReplyDone) {
+      var sub = $('#mail-reply-subject'), dt = $('#mail-reply-date');
+      if (sub) sub.textContent = '已处理：第 12 封退信的回执';
+      if (dt) dt.textContent = '已归档';
+      item.setAttribute('href', 'reply-result.html?choice=' + (S.flags.mailReplyChoice || ''));
+    } else {
+      item.setAttribute('href', 'reply.html');
+    }
+  };
+  handlers['mail-reply'] = function () {
+    var lock = $('#reply-lock'), main = $('#reply-main'), done = $('#reply-done');
+    if (!mailReplyUnlocked()) { G.show(lock, true); G.show(main, false); G.show(done, false); return; }
+    G.show(lock, false);
+    if (S.flags.mailReplyDone) {
+      G.show(main, false); G.show(done, true);
+      var dl = $('#reply-done-link'); if (dl) dl.setAttribute('href', 'reply-result.html?choice=' + (S.flags.mailReplyChoice || ''));
+    } else {
+      G.show(main, true); G.show(done, false);
+    }
+  };
+  handlers['mail-reply-result'] = function () {
+    var title = $('#rr-title'), meta = $('#rr-meta'), content = $('#rr-content');
+    var choice = 0;
+    try { choice = parseInt(new URLSearchParams(location.search).get('choice') || '0', 10); } catch (e) { }
+    if (!mailReplyUnlocked()) {
+      if (title) title.textContent = '退信处置回执';
+      if (meta) meta.textContent = '尚未生成';
+      if (content) content.innerHTML = '<p>这封待处理工单尚未生成。请先读完秦松柏老师的退信、拆开宋遥的家书，并在 OA 调阅《“10·4”事故说明》第 9–11 页。</p><p><a href="inbox.html">← 返回收件箱</a></p>';
+      return;
+    }
+    if ([1, 2, 3].indexOf(choice) < 0) choice = 0;
+    if (S.flags.mailReplyDone && [1, 2, 3].indexOf(Number(S.flags.mailReplyChoice)) >= 0) {
+      choice = Number(S.flags.mailReplyChoice);
+    } else if (choice) {
+      flag('mailReplyDone'); flag('mailReplyChoice', choice);
+      var labels = { 1: '寄出归档说明与公开记录链接', 2: '只寄回复印件，不附说明', 3: '不寄出，随卷宗封存' };
+      note('第 12 封退信处置（回信选项 ' + choice + '）：' + labels[choice] + '。');
+    }
+    if (!choice) {
+      if (title) title.textContent = '未找到处置记录';
+      if (meta) meta.textContent = '';
+      if (content) content.innerHTML = '<p>没有对应的处置选项。请返回 <a href="reply.html">回信页</a> 重新选择。</p>';
+      return;
+    }
+    var nm = S.name || '档案员';
+    if (title) title.textContent = '众服平台 · 退信处置回执';
+    if (choice === 1) {
+      if (meta) meta.textContent = '工单状态：已寄出 · 寄件人：' + nm + ' · 2026-10-05 00:40';
+      if (content) content.innerHTML = '<p>回信与公开档案链接已寄往秦松柏老师提供的通讯地址。邮件内容包含：404 号房从 2013 年售卖、2014 年火灾到 2026 年重新归档的完整说明，以及宋遥手绘窗与住宿登记副卡的复印件。</p><p class="small muted">平台只负责投递，不代写回信正文。后续进展将以纸质信件形式另行归档。</p><p><a href="inbox.html">← 返回收件箱</a> · <a href="../endings/found.html">查看归档记录 →</a></p>';
+    } else if (choice === 2) {
+      if (meta) meta.textContent = '工单状态：已寄出（仅材料） · 寄件人：' + nm + ' · 2026-10-05 00:40';
+      if (content) content.innerHTML = '<p>两只复印件已寄往秦松柏老师的通讯地址：一张画着一扇朝南窗的测绘草图，一张写着 404 的住宿登记副卡。随附寄件人署名：' + G.esc(nm) + '。</p><p class="small muted">没有附说明文字。平台记录：收件方已签收。</p><p><a href="inbox.html">← 返回收件箱</a> · <a href="../endings/found.html">查看归档记录 →</a></p>';
+    } else {
+      if (meta) meta.textContent = '工单状态：不寄出 · 处理人：' + nm + ' · 2026-10-05 00:40';
+      if (content) content.innerHTML = '<p>回信草稿与第 12 封退信一并封存进 LW-2026-0404 卷宗，不对外寄出。</p><p class="small muted">平台记录：工单以“随卷宗封存”结案。</p><p><a href="inbox.html">← 返回收件箱</a> · <a href="../endings/found.html">查看归档记录 →</a></p>';
+    }
+  };
   handlers['mail-zheng'] = function () { flag('mailZhengRead'); note('郑雨桐委托的三个“不要”：不要查 403B、不要下载旧记录、不要点“更换登记人”。确认入口在办公后台清理终端。'); };
   handlers['mail-qin'] = function () { flag('mailQinRead'); note('秦松柏老师连续 12 年给宋遥的停用邮箱写信；今年退休前最后一封：“你住的那间房，到底叫什么名字？”'); };
   handlers['mail-song'] = function () {
@@ -253,22 +381,24 @@
       { t: '归栖旅馆官方网站 - 首页', u: 'hotel/', d: '临雾县云栖山南麓老牌旅馆官网缓存，二十三年来接待四方宾客。品牌沿革、客房与员工通道入口。', k: '归栖旅馆 旅馆 酒店 官网 宾馆 品牌沿革 2003 2008 联系方式', cat: 'page', w: 90, gu: 'www.guiqi-hotel.cn/index.html', date: '2026-10-04', src: '归栖旅馆官网' },
       { t: '客房介绍与房价 - 归栖旅馆', u: 'hotel/rooms/', d: '本店现有山景与内景客房共 39 间，四层走廊分布及在线选房。平面图上一处斜线留白格外扎眼。', k: '客房 房型 房价 39间 404 平面图 布草架 归栖旅馆', cat: 'page', w: 78, gu: 'www.guiqi-hotel.cn/rooms.html', date: '2026-10-04', src: '归栖旅馆官网' },
       { t: '住客点评 - 归栖旅馆', u: 'hotel/reviews/', d: '住客对旅馆山景、隔音和前台服务的评价摘录。有人深夜留言提醒“别住 403”。', k: '住客 点评 评价 403 旅馆 酒店', cat: 'page', w: 70, gu: 'www.guiqi-hotel.cn/reviews.html', date: '2026-10-04', src: '归栖旅馆官网' },
-      { t: '品牌沿革 - 归栖旅馆', u: 'hotel/history/', d: '2003 年 9 月 16 日开业、2015 年消防复查合格、2017 年翻新等大事记；2014 年条目只有一行“无重大事项”。', k: '品牌 历史 沿革 开业 2003 2008 2014 2015 复查 无重大事项', cat: 'page', w: 66, gu: 'www.guiqi-hotel.cn/history.html', date: '2026-10-04', src: '归栖旅馆官网' },
+      { t: '品牌沿革 - 归栖旅馆', u: 'hotel/history/', d: '2003 年 9 月 16 日开业、2015 年消防复查合格、2017 年翻新等大事记；2014 年条目只有一行“无重大事项”。', k: '品牌 历史 沿革 开业 2003 2008 2014 2015 复查 消防复查 恢复营业 无重大事项', cat: 'page', w: 66, gu: 'www.guiqi-hotel.cn/history.html', date: '2026-10-04', src: '归栖旅馆官网' },
       { t: '2013年第三季度员工消防安全培训签到表', u: 'hotel/notice-2014q3/', d: '归栖旅馆员工消防安全培训签到扫描件（文件名 2014Q3）：前厅部、客房部、工程部工号与签名栏。', k: '签到表 签到 消防 培训 工号 前厅部 林国栋 0414 2014 培训签到', cat: 'news', w: 34, gu: 'www.guiqi-hotel.cn/notice/2014q3.html', date: '2014-07-12', src: '旅馆旧站缓存公告' },
       { t: '2013年「团队风采」：前厅部团队介绍', u: 'hotel/team-2013/', d: '旧官网团队风采缓存页：前厅部夜班领班林国栋，工号 0414，2008 年入职。', k: '林国栋 团队 前厅部 领班 0414 2008 入职 员工', cat: 'page', w: 38, gu: 'www.guiqi-hotel.cn/team/2013-td.html', date: '2013-11-20', src: '旅馆旧站缓存' },
       { t: '客房与房价（2013年6月1日快照）- 网页时光机', u: 'archive/snap-20130601/', d: '时光机保存的 2013 年官网快照：本店共有四十间山景客房，间间有窗；404 无窗静音大床房 ¥168。', k: '2013 快照 时光机 四十间 40间 404 168 房价 有窗 无窗 房型', cat: 'page', w: 76, gu: 'web.linwu-memory.cn/web/20130601/guiqi-hotel.cn/rooms.html', date: '2013-06-01', src: '临雾网页时光机' },
       { t: '关于四层西走廊火情的初步情况说明（06:10 草稿快照）', u: 'archive/snap-20141004/', d: '2014-10-04 06:10 被撤下的草稿：当日凌晨 3 时 38 分许四层西走廊吊顶发生火情，1 名住客宋遥死亡，房号 404。', k: '2014-10-04 06:10 火情 草稿 宋遥 404 死者 火灾 情况说明 一层 配电', cat: 'news', w: 88, gu: 'web.linwu-memory.cn/web/20141004/guiqi-hotel.cn/news/draft.html', date: '2014-10-04', src: '临雾网页时光机' },
       { t: '关于网络不实信息的说明 - 归栖旅馆（2014-10-05 正式公告）', u: 'archive/snap-20141005/', d: '正式辟谣公告：一层配电箱轻微冒烟，未造成人员伤亡；本店现有客房 39 间，从未设 404 号客房。', k: '2014-10-05 辟谣 公告 不实信息 39间 从未设404 一层配电 冒烟 通报', cat: 'news', w: 85, gu: 'web.linwu-memory.cn/web/20141005/guiqi-hotel.cn/news/20141005.html', date: '2014-10-05', src: '临雾网页时光机' },
-      { t: '临雾网页时光机首页', u: 'archive/', d: '已保存的归栖旅馆官网历史快照目录：2013-06-01、2014-10-04 06:10、2014-10-05、2026-10-04。', k: '时光机 网页归档 快照 存档 历史缓存 归档', cat: 'page', w: 50, gu: 'web.linwu-memory.cn/', date: '2026-10-04', src: '临雾网页时光机' },
+      { t: '临雾网页时光机首页', u: 'archive/', d: '已保存的归栖旅馆官网历史快照目录：2013-06-01、2014-10-04 06:10、2014-10-05、2015-03-18、2026-10-04，共 5 个快照。', k: '时光机 网页归档 快照 存档 历史缓存 归档 5个快照', cat: 'page', w: 50, gu: 'web.linwu-memory.cn/', date: '2026-10-04', src: '临雾网页时光机' },
+      { t: '关于四层西侧整改完成并通过消防复查的公告（2015-03-18 快照）- 归栖旅馆', u: 'archive/snap-20150318/', d: '旅馆公告：称原 404 号隔间已全部拆除并恢复西侧疏散平台，2015-03-16 消防复查同意通过，3 月 18 日恢复营业（39 间）。', k: '2015 复查 消防 整改 验收 恢复营业 404 隔间 拆除 疏散平台 灰门 刷漆 39间 公告', cat: 'news', w: 60, gu: 'web.linwu-memory.cn/web/20150318/guiqi-hotel.cn/news/reopen.html', date: '2015-03-18', src: '临雾网页时光机' },
       { t: '宋遥 · 测绘笔记（博客首页）', u: 'blog/', d: '建筑测绘师宋遥的个人博客，收录归栖旅馆四层实测偏差系列笔记与未公开草稿索引。', k: '宋遥 测绘 博客 笔记 四层 偏差 防火 归栖旅馆', cat: 'page', w: 82, gu: 'blog.linwu.cn/sy_survey/', date: '2014-10-03', src: '临雾博客' },
       { t: '归栖旅馆四层实测偏差（一）：图纸上只有一面墙', u: 'blog/p/4f-survey-01/', d: '现场实测 18.6 平方米，备案图纸只有 2.4 平方米管井；机打单据写 403 静音房，房卡却印着 C404。', k: '宋遥 测绘 18.6 2.4 403 404 C404 图纸 管井 面积', cat: 'page', w: 72, gu: 'blog.linwu.cn/sy_survey/post/20140930.htm', date: '2014-09-30', src: '宋遥 · 测绘笔记' },
       { t: '归栖旅馆四层实测偏差（二）：那间不在图上的房', u: 'blog/p/4f-survey-02/', d: '袋形走道疏散门到安全出口实测 31.6 米，规范上限 22 米；新风回风连通未联动；交接本上的编号 403B。', k: '宋遥 测绘 疏散 31.6 22 9.6 403B 回风 新风 规范 消防', cat: 'page', w: 74, gu: 'blog.linwu.cn/sy_survey/post/20141001.htm', date: '2014-10-01', src: '宋遥 · 测绘笔记' },
-      { t: '如果规范只写在纸上 - 宋遥 · 测绘笔记', u: 'blog/p/4f-survey-03/', d: '2014-10-03：门牌被黑漆抹平，布草架和灭火器箱挡住了防火门。先画门，再画墙。', k: '宋遥 门牌 布草架 灭火器 防火门 先画门再画墙 2014-10-03', cat: 'page', w: 70, gu: 'blog.linwu.cn/sy_survey/post/20141003.htm', date: '2014-10-03', src: '宋遥 · 测绘笔记' },
+      { t: '如果规范只写在纸上 - 宋遥 · 测绘笔记', u: 'blog/p/4f-survey-03/', d: '2014-10-03：门牌被黑漆抹平，布草架和灭火器箱挡住了防火门。先画门，再画墙。', k: '宋遥 门牌 布草架 灭火器箱 灭火器 闭门器 防火门 先画门再画墙 2014-10-03', cat: 'page', w: 70, gu: 'blog.linwu.cn/sy_survey/post/20141003.htm', date: '2014-10-03', src: '宋遥 · 测绘笔记' },
       { t: '员工服务支持系统 OA 登录 - 归栖旅馆', u: 'oa/login/', d: '归栖旅馆内部 PMS / OA 办公系统登录页（只读镜像）。员工请使用个人账号登录。', k: 'OA 登录 员工 系统 账号 密码 内网 林国栋 linguodong 房态 PMS', cat: 'page', w: 36, gu: 'oa.guiqi-hotel.cn/login.asp', date: '2014-09-01', src: '归栖旅馆 OA 镜像' },
       
       { t: '归栖旅馆 403 是不是烧死过人？有知道内情的吗 - 临雾生活网', u: 'bbs/thread-1042/', d: '2016 年雾都茶馆热帖：有人回忆 2014 年十月旅馆火灾，也有人说根本没有 404，注销账号 SY_04 回帖。', k: '403 烧死人 火灾 404 论坛 讨论 SY_04 同学 布草架 归栖旅馆 2014', cat: 'page', w: 80, gu: 'bbs.linwu.cn/read.php?tid=1042', date: '2016-11-02', src: '临雾生活网 · 雾都茶馆' },
       { t: '2013 年在归栖订过“404 无窗房”的举手，说说到底有没有窗 - 临雾生活网', u: 'bbs/thread-1088/', d: '网友回忆 2013 年入住无窗房体验，前厅老员工回帖证实曾挂过“404”门牌、后来改叫内景静音房。', k: '404 无窗房 窗户 2013 前厅小推车 工号 入职 密码 归栖旅馆', cat: 'page', w: 62, gu: 'bbs.linwu.cn/read.php?tid=1088', date: '2021-04-18', src: '临雾生活网' },
-      { t: '【更正】2014 年归栖那晚，03:47 那个 119 是我打的 - 临雾生活网', u: 'bbs/thread-1047/', d: '一位自称后厨 0903 的老厨师发帖更正当年报警记录。', k: '119 报警 03:47 后厨 0903 更正 厨师 电话 火灾 归栖', cat: 'page', w: 68, gu: 'bbs.linwu.cn/read.php?tid=1047', date: '2026-11-21', src: '临雾生活网' },
+      { t: '【更正】2014 年归栖那晚，03:47 那个 119 是我打的 - 临雾生活网', u: 'bbs/thread-1047/', d: '一位自称后厨 0903 的老厨师发帖更正当年报警记录。', k: '119 报警 03:47 03:47:10 后厨 0903 老陈 陈福生 更正 厨师 电话 火灾 归栖', cat: 'page', w: 68, gu: 'bbs.linwu.cn/read.php?tid=1047', date: '2026-11-21', src: '临雾生活网' },
+      { t: '2014 年国庆我住过归栖 403：退房时，前台多看了我的房卡一眼 - 临雾生活网', u: 'bbs/thread-1096/', d: '一位 2014 年国庆住 403 的房客回忆：9 月 30 日入住、10 月 3 日 22:10 退房；隔壁几晚一直有人，敲墙会被回敲；退房时前台说“你是 403，不是 404”。', k: '403 房客 404 隔壁 回敲墙 前台 房卡 C404 2014 国庆 退房 22:10 北窗旧客 薄墙', cat: 'page', w: 64, gu: 'bbs.linwu.cn/read.php?tid=1096', date: '2026-11-25', src: '临雾生活网 · 雾都茶馆' },
       
       { t: '临雾县首届柑橘采摘节开幕 周末迎来采摘高峰 - 临雾新闻网', u: 'news/citrus-festival/', d: '金秋十月，橘香满园。南岭乡果园基地里黄澄澄的蜜橘挂满枝头，市民游客提篮采摘，土特产展销台前排起了队。', k: '柑橘 采摘节 橘子 旅游 周末 水果 丰收 临雾 采摘 农家乐', cat: 'news', w: 24, gu: 'www.linwunews.local/2013/1019/citrus.htm', date: '2013-10-19', src: '临雾新闻网' },
       { t: '临雾县文化馆开展广场舞公益培训 丰富群众业余生活 - 临雾新闻网', u: 'news/square-dance/', d: '每到傍晚，文化广场便响起欢快的乐曲声。文化馆老师手把手教居民跳健身舞，动作分成基础组和进阶组。', k: '广场舞 舞蹈 培训 广场舞培训 文化 社区 活动 健身 娱乐 临雾 傍晚', cat: 'news', w: 24, gu: 'www.linwunews.local/2014/0521/dance.htm', date: '2014-05-21', src: '临雾新闻网' },
@@ -285,7 +415,8 @@
       { t: '求推荐县城好吃的早餐店，最好是有锅气的那种 - 临雾生活网', u: 'bbs/thread-0906/', d: '周末请外地朋友吃早饭，求推荐现做现卖的老店。楼下推荐了东街豆腐脑、北关干豆角焖面和老街葱油饼。', k: '早餐 早餐店 豆腐脑 油条 焖面 葱油饼 吃饭 小吃 县城 美食', cat: 'page', w: 22, gu: 'bbs.linwu.cn/read.php?tid=0906', date: '2013-09-06', src: '临雾生活网 · 邻里生活' },
       { t: '云栖山红叶这周红了没有？周末想带孩子去爬山 - 临雾生活网', u: 'bbs/thread-1012/', d: '秋天想带娃去云栖山看红叶，街坊建议在溪谷步道走走、套件薄外套，十月中旬颜色最漂亮。', k: '云栖山 红叶 爬山 周末 旅游 孩子 亲子 登山 秋天 风景', cat: 'page', w: 22, gu: 'bbs.linwu.cn/read.php?tid=1012', date: '2013-10-12', src: '临雾生活网 · 邻里生活' },
       { t: '闲置一台老式缝纫机，送给有需要的街坊 - 临雾生活网', u: 'bbs/thread-1035/', d: '家里腾出老式脚踏缝纫机免费自取，帖子下面有年轻裁缝学手借走，邻居还主动借了板车帮忙搬下楼。', k: '缝纫机 闲置 二手 赠送 邻居 街坊 生活 便民 老城', cat: 'page', w: 18, gu: 'bbs.linwu.cn/read.php?tid=1035', date: '2015-11-03', src: '临雾生活网 · 邻里生活' },
-      { t: '秦松柏：小宋，老师今年退休了 - 临雾邮箱归档', u: 'mail/view-qin/', d: '一封连续十二年投递失败被退回的信件归档副本，收信地址 sy_survey@linwu.mail。', k: '秦松柏 老师 信 邮件 退信 退休 宋遥 邮箱', cat: 'page', w: 40, gu: 'mail.linwu.local/archive/qin-songbai.eml', date: '2026-10-04', src: '临雾邮箱镜像' },
+      { t: '秦松柏：小宋，老师今年退休了 - 临雾邮箱归档', u: 'mail/view-qin/', d: '一封连续十二年投递失败被退回的信件归档副本，收信地址 sy_survey@linwu.mail。', k: '秦松柏 老师 信 邮件 退信 第12封 十二年 退休 宋遥 邮箱 回信 红薯干', cat: 'page', w: 40, gu: 'mail.linwu.local/archive/qin-songbai.eml', date: '2026-10-04', src: '临雾邮箱镜像' },
+      { t: '（定时邮件草稿）妈，我明天回家 - 宋遥 · 临雾邮箱归档', u: 'mail/view-song/', d: '发件人宋遥，原定 2014-10-04 08:00 发出的家书草稿；正文需在归档恢复后由权限校验打开。', k: '宋遥 家书 妈妈 红薯干 定时邮件 草稿 08:00 回家 窗', cat: 'page', w: 34, gu: 'mail.linwu.local/archive/sy_survey-draft.eml', date: '2014-10-03', src: '临雾邮箱镜像' },
       
       { t: '社区消防安全知识常识 - 应急管理部', u: '', ext: 'https://www.mem.gov.cn/kp/shaq/201904/t20190401_366005.shtml', d: '【外部科普收录】火灾发生时的正确逃生方法：保持冷静、低姿前行、湿毛巾捂口鼻、不乘坐电梯、不贪恋财物。', k: '消防常识 消防 火灾 逃生 安全 科普 应急 自救 外部收录', cat: 'news', w: 6, gu: 'https://www.mem.gov.cn/kp/shaq/201904/t20190401_366005.shtml', date: '2019-04-01', src: '应急管理部官网', external: true },
       { t: '在山东武城，他们迈着幸福的舞步 - 国家体育总局', u: '', ext: 'http://www.sport.gov.cn/n20001280/n20001265/n20067706/c30109003/content.html', d: '【外部民生收录】千人广场舞与社区公益教学背后的邻里互助故事，舞步踏响寻常日子的热气腾腾。', k: '广场舞 舞蹈 体育 健身 社区 幸福 生活 邻里 活动 外部收录', cat: 'news', w: 6, gu: 'http://www.sport.gov.cn/n20001280/n20001265/n20067706/c30109003/content.html', date: '', src: '国家体育总局官网 · 外部实时网页', external: true }
@@ -381,6 +512,7 @@
     function render(term) {
       term = (term || '').trim();
       setTabs();
+      renderHistory();
       if (!term) { renderHome(); return; }
       var res = findMatches(term);
       var all = res.all;
@@ -422,17 +554,29 @@
         '<div class="sr-home-foot small muted">以上为本地旧闻示例。可输入关键词查询本地网页与旧闻。</div>';
     }
 
+    function renderHistory() {
+      var box = $('#search-history'); if (!box) return;
+      var hist = (S.searchHistory || []).slice(0, 8);
+      if (!hist.length) { box.innerHTML = ''; box.classList.add('hide'); return; }
+      box.classList.remove('hide');
+      box.innerHTML = '<span class="sh-label">最近检索：</span>' +
+        hist.map(function (t) { return '<a class="sh-chip" href="?q=' + encodeURIComponent(t) + '">' + G.esc(t) + '</a>'; }).join('') +
+        '<button type="button" class="sh-clear" id="sh-clear">清空记录</button>';
+      on('#sh-clear', 'click', function () { G.clearSearchHistory(); renderHistory(); });
+    }
+
     function doSearch(term) {
       term = (term || '').trim();
       q.value = term;
       if (term && !S.flags.tutSearch) { flag('tutSearch'); G.toast('✓ 新手测试第 4 步已记录：完成一次站内搜索。'); }
+      if (term) G.addSearchHistory(term);
       render(term);
     }
     
     var curQ = '';
     try { curQ = new URLSearchParams(location.search).get('q') || ''; } catch (e) { }
     if (curQ) doSearch(curQ);
-    else { setTabs(); renderHome(); }
+    else { setTabs(); renderHistory(); renderHome(); }
   };
   
   handlers['oa-login'] = function () {
@@ -454,7 +598,9 @@
   
   function oaPage(fn) { return function () { if (!G.requireOa()) return; fn(); }; }
 
-  handlers['oa-index'] = oaPage(function () { });
+  handlers['oa-index'] = oaPage(function () {
+    var entry = $('#oa-review-entry'); if (entry) G.show(entry, reviewReady());
+  });
 
   handlers['oa-pms'] = oaPage(function () {
     function update() {
@@ -879,6 +1025,129 @@ handlers['oa-pabx'] = oaPage(function () {
       '<div class="msg ok">' + (already ? '此条已质询完毕。' : '✅ 他承认了。') + '</div>';
   });
 
+
+  handlers['oa-review'] = oaPage(function () {
+    timelineDoneSync();
+    if (!reviewReady()) { G.show('#rv-lock', true); G.show('#rv-main', false); return; }
+    G.show('#rv-lock', false); G.show('#rv-main', true);
+    var tlN = reviewTimelineCount(), tlDone = !!S.flags.reviewTimelineDone, evDone = !!S.flags.reviewEvidenceDone;
+    var tlStatus = $('#rv-tl-status'), tlLink = $('#rv-tl-link');
+    if (tlStatus) {
+      tlStatus.textContent = tlDone ? '时间线：3 / 3 段（已完成）' : '时间线：' + tlN + ' / 3 段';
+      tlStatus.className = tlDone ? 'rv-done' : 'rv-todo';
+    }
+    if (tlLink) {
+      tlLink.setAttribute('href', firstUnfinishedTimeline());
+      tlLink.textContent = tlDone ? '查看完整时间线（12 节点） →' : (tlN ? '继续第 ' + (tlN + 1) + ' 段 →' : '开始时间线重建 →');
+    }
+    var evStatus = $('#rv-ev-status'), evLink = $('#rv-ev-link');
+    if (evStatus) {
+      if (!tlDone) { evStatus.textContent = '证据配对：需先完成时间线重建'; evStatus.className = 'rv-todo'; }
+      else if (evDone) { evStatus.textContent = '证据配对：已完成（5 / 5 条结论）'; evStatus.className = 'rv-done'; }
+      else { evStatus.textContent = '证据配对：未完成'; evStatus.className = 'rv-todo'; }
+    }
+    if (evLink) { evLink.setAttribute('href', 'evidence-map.html'); evLink.textContent = evDone ? '查看 / 重新核对证据配对 →' : '开始证据—结论配对 →'; }
+    var wrap = $('#rv-report-wrap'); if (wrap) G.show(wrap, !!(tlDone && evDone));
+    var rvLink = $('#rv-report-link'); if (rvLink) rvLink.textContent = '查看《“10·4”事故复盘报告》 →';
+    var prog = $('#rv-prog');
+    if (prog) {
+      prog.innerHTML = '时间线 <b>' + tlN + ' / 3</b> 段 · 证据—结论配对 <b>' + (evDone ? '1 / 1' : '0 / 1') + '</b> · 复盘总进度 <b>' + ((tlDone ? 1 : 0) + (evDone ? 1 : 0)) + ' / 2</b>' +
+        (tlDone && evDone ? '（全部完成，复盘报告已生成；可重新打开核对或打印）' : '（两项均完成后自动生成复盘报告）');
+    }
+  });
+
+  ['oa-review-timeline', 'oa-review-timeline-2', 'oa-review-timeline-3'].forEach(function (id) {
+    handlers[id] = oaPage(function () { if (!reviewReady()) location.replace(G.ROOT + 'oa/review/'); });
+  });
+
+  handlers['oa-review-check'] = oaPage(function () {
+    var box = $('#rv-check-body'); if (!box) return;
+    if (!reviewReady()) {
+      box.innerHTML = '<div class="msg err">当前没有可核对的复盘记录。</div><p><a class="btn ghost" href="review.html">← 返回复盘台</a></p>';
+      return;
+    }
+    var sp = new URLSearchParams(location.search);
+    var part = parseInt(sp.get('part') || '0', 10);
+    if (!(part >= 1 && part <= 3)) {
+      box.innerHTML = '<div class="msg err">当前没有可核对的复盘记录。</div><p><a class="btn ghost" href="review.html">← 返回复盘台</a></p>';
+      return;
+    }
+    var vals = [sp.get('s1') || '', sp.get('s2') || '', sp.get('s3') || '', sp.get('s4') || ''];
+    var correct = ['p' + part + 'a', 'p' + part + 'b', 'p' + part + 'c', 'p' + part + 'd'];
+    var uniq = vals.filter(function (v, i) { return v && vals.indexOf(v) === i; });
+    var ok = uniq.length === 4 && vals.every(function (v, i) { return v === correct[i]; });
+    if (!ok) {
+      box.innerHTML = '<div class="msg err">顺序未通过：这一段的时间点还对不上。请回到本段重新排列后再提交。</div>' +
+        '<p><a class="btn" href="review-timeline' + (part === 1 ? '' : '-' + part) + '.html">← 返回第 ' + part + ' 段重排</a> <a class="btn ghost" href="review.html">返回复盘台</a></p>';
+      return;
+    }
+    var fresh = !S.flags['reviewT' + part];
+    flag('reviewT' + part);
+    timelineDoneSync();
+    var tlN = reviewTimelineCount(), allDone = !!S.flags.reviewTimelineDone;
+    if (fresh && !allDone) note('事故复盘：时间线第 ' + part + ' 段（4 个节点）顺序核对通过。');
+    if (fresh && allDone) note('事故复盘：时间线第 ' + part + ' 段（4 个节点）顺序核对通过；三段全部完成，12 个时间点已重建。');
+    box.innerHTML = '<div class="msg ok">✓ 第 ' + part + ' 段顺序通过。当前已完成 ' + tlN + ' / 3 段。</div>' +
+      '<p class="small">' + (allDone ? '三段已全部核对通过，可以查看完整时间线并继续证据—结论配对。' : '其余段落可继续按顺序核对；提交结果只返回是否通过。') + '</p>' +
+      '<p><a class="btn" href="' + firstUnfinishedTimeline() + '">' + (allDone ? '查看完整时间线（12 节点） →' : '继续下一段 →') + '</a> <a class="btn ghost" href="review.html">返回复盘台</a></p>';
+  });
+
+  handlers['oa-review-timeline-result'] = oaPage(function () {
+    timelineDoneSync();
+    var ok = reviewReady() && !!S.flags.reviewTimelineDone;
+    G.show('#rv-tl-lock', !ok); G.show('#rv-tl-body', ok);
+  });
+
+  handlers['oa-review-evidence-map'] = oaPage(function () {
+    var ok = reviewReady() && !!S.flags.reviewTimelineDone;
+    G.show('#ev-map-lock', !ok); G.show('#ev-map-main', ok);
+  });
+
+  handlers['oa-review-evidence-map-result'] = oaPage(function () {
+    var box = $('#ev-map-result-body'); if (!box) return;
+    if (!reviewReady() || !S.flags.reviewTimelineDone) {
+      box.innerHTML = '<div class="msg err">当前没有可核对的复盘记录。</div><p><a class="btn ghost" href="review.html">← 返回复盘台</a></p>';
+      return;
+    }
+    var sp = new URLSearchParams(location.search);
+    var expected = { c1: '1-2', c2: '5-9', c3: '5-6', c4: '7-8', c5: '3-4' };
+    function pairOk(k) {
+      var a = parseInt(sp.get(k + 'a') || '0', 10), b = parseInt(sp.get(k + 'b') || '0', 10);
+      if (!(a >= 1 && a <= 9 && b >= 1 && b <= 9 && a !== b)) return false;
+      return (Math.min(a, b) + '-' + Math.max(a, b)) === expected[k];
+    }
+    var ok = ['c1', 'c2', 'c3', 'c4', 'c5'].every(pairOk);
+    var already = !!S.flags.reviewEvidenceDone;
+    if (!ok && !already) {
+      box.innerHTML = '<div class="msg err">配对未通过：有结论还没有配齐材料，或所选材料与结论对不上。</div>' +
+        '<p><a class="btn" href="evidence-map.html">← 返回重新配对</a> <a class="btn ghost" href="review.html">返回复盘台</a></p>';
+      return;
+    }
+    if (!already) {
+      flag('reviewEvidenceDone');
+      note('事故复盘：五条结论与支撑材料配对全部通过；《“10·4”事故复盘报告》已生成，随 LW-2026-0404 卷宗归档。');
+    }
+    box.innerHTML = '<div class="msg ok">✓ 五条结论与材料配对全部通过：5 / 5。</div>' +
+      '<p class="small">《“10·4”事故复盘报告》已生成，并附入归档记录与共享档案发布页。</p>' +
+      '<p><a class="btn" href="review-report.html">查看《“10·4”事故复盘报告》 →</a> <a class="btn ghost" href="review.html">返回复盘台</a></p>';
+  });
+
+  handlers['oa-review-report'] = oaPage(function () {
+    var ok = reviewReady() && !!S.flags.reviewTimelineDone && !!S.flags.reviewEvidenceDone;
+    G.show('#rv-report-lock', !ok); G.show('#rv-report-body', ok);
+    if (ok) {
+      fillNames();
+      on('#rv-print-btn', 'click', function () { window.print(); });
+    }
+  });
+
+  handlers['oa-recheck-2015'] = oaPage(function () {
+    if (!S.flags.recheckRead) {
+      flag('recheckRead');
+      note('2015 消防复查验收表：旅馆报告称原 404 隔间已全部拆除、恢复疏散平台；复查组仅查阅报告/照片与走廊外观，验收表写明“落锁、未开门查验、同意通过”。维修班赵德柱 2015-03-17 批注：隔墙没拆，只搬走床板、给灰门刷漆并落锁。');
+    }
+  });
+
 handlers['oa-records'] = oaPage(function () {
     var reopen = $('#rp-reopen');
     if (S.flags.reportRestored && reopen) reopen.innerHTML = '已调阅过，可直接 <a href="records-annex.html">打开第 9–11 页电子底稿</a>；也可以重新输入口令。';
@@ -1227,6 +1496,8 @@ handlers['oa-records'] = oaPage(function () {
   handlers['share-record'] = function () {
     if (!S.flags.sharePublished) { G.show('#sh-locked', true); G.show('#sh-live', false); return; }
     G.show('#sh-locked', false); G.show('#sh-live', true);
+    var rvDone = !!(S.flags.reviewTimelineDone && S.flags.reviewEvidenceDone);
+    $$('.sh-review-row').forEach(function (tr) { G.show(tr, rvDone); });
     var el = $('#sh-online'), n = 1, target = 2847;
     var t = setInterval(function () {
       n = Math.min(target, n + Math.max(1, Math.round(n * 0.4)) + Math.floor(Math.random() * 60));
@@ -1242,14 +1513,35 @@ handlers['oa-records'] = oaPage(function () {
   handlers['ending-found'] = function () {
     if (!S.flags.sharePublished) { G.show('#end-main', false); G.show('#end-lock', true); return; }
     S.ending = 'found'; flag('endingFound'); G.save();
+    fillNames();
     if (S.flags.chenThreadDone && $('#end-chen-echo')) {
       $('#end-chen-echo').innerHTML = '<p class="q" style="font-size:13px;color:#c9b48c;border-left:2px solid #b08d57;padding-left:10px">（归档附录里还多了一页手写证词：2026 年 11 月 21 日，一位署名「后厨 0903」的老厨师更正——那晚 03:47:10 打进 119 的电话是他打的，他当时喊的是「四楼西头有人」。）</p>';
     }
+    var rc = parseInt(S.flags.mailReplyChoice || 0, 10);
+    var std = $('#end-qin-standard'), alt2 = $('#end-qin-alt2'), alt3 = $('#end-qin-alt3'), rep = $('#end-qin-reply');
+    if (rc === 2) { G.show(std, false); G.show(alt2, true); G.show(alt3, false); }
+    else if (rc === 3) { G.show(std, false); G.show(alt2, false); G.show(alt3, true); }
+    else {
+      G.show(std, true); G.show(alt2, false); G.show(alt3, false);
+      if (rc === 1) {
+        G.show(rep, true);
+        var sal = $('#end-qin-salute'); if (sal) sal.textContent = S.name || '档案员';
+      } else { G.show(rep, false); }
+    }
+    G.show('#end-recheck-echo', !!S.flags.recheckRead);
+    G.show('#end-review-appendix', !!(S.flags.reviewTimelineDone && S.flags.reviewEvidenceDone));
   };
   handlers['ending-notfound'] = function () {
     S.ending = 'notfound'; G.save();
     var nm = S.name || '档案员';
     ['#bad-name', '#bad-name2'].forEach(function (s) { var e = $(s); if (e) e.textContent = nm; });
+    var rc = parseInt(S.flags.mailReplyChoice || 0, 10);
+    var be = $('#bad-reply-echo');
+    if (be) {
+      if (rc === 1) { be.textContent = '（你寄出的那封回信也在同一天被原路退回。退信理由：收件地址已停用。）'; be.classList.remove('hide'); }
+      else if (rc === 2) { be.textContent = '（只寄出去的两张复印件同样被退回。退信理由：查无此房。）'; be.classList.remove('hide'); }
+      else be.classList.add('hide');
+    }
   };
   handlers['ending-checkin'] = function () {
     if (!S.flags.nameIn404 && !S.flags.swapped) { G.show('#end-main', false); G.show('#end-lock', true); return; }
@@ -1261,6 +1553,14 @@ handlers['oa-records'] = oaPage(function () {
       if (prev) { var pe = $('#ck-echo'); pe.textContent = '房态系统里，上一位 404 长包住客的登记记录还留着：「' + prev + '」。有些东西删不干净。'; pe.classList.remove('hide'); }
       localStorage.setItem('guiqi404_prev_guest', nm);
     } catch (err) { }
+    var rc = parseInt(S.flags.mailReplyChoice || 0, 10);
+    var ce = $('#ck-reply-echo');
+    if (ce) {
+      if (rc === 1) { ce.textContent = '（你寄出归档说明时留下的寄件人署名，此刻原样出现在 404 房态卡的“登记人”一栏。）'; ce.classList.remove('hide'); }
+      else if (rc === 2) { ce.textContent = '（那封只附了复印件的信没有落款，信末却多出了你的名字。）'; ce.classList.remove('hide'); }
+      else if (rc === 3) { ce.textContent = '（那封没有寄出的回信，最终仍以你的名字收在了秦老师的遗物里。）'; ce.classList.remove('hide'); }
+      else ce.classList.add('hide');
+    }
   };
 
   ready(function () {
