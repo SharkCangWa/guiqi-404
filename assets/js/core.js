@@ -311,7 +311,7 @@
     });
     document.getElementById('gj-reset-btn').addEventListener('click', function () {
       confirmBox({ title: '重置本机工单记录', text: '确定重置本机工单记录，从签到台重新开始吗？', okText: '确认重置', cancelText: '取消', danger: true }).then(function (ok) {
-        if (ok) { S = DEFAULT_STATE(); save(); location.replace(ROOT || './'); }
+        if (ok) { S = DEFAULT_STATE(); save(); try { sessionStorage.removeItem('gq_access_html'); localStorage.removeItem('gq_access_html'); } catch (e) { } location.replace(ROOT || './'); }
       });
     });
     
@@ -609,7 +609,7 @@
       if (t && t !== document) {
         e.preventDefault();
         confirmBox({ title: '重置本机工单记录', text: '确定重置本机工单记录，从签到台重新开始吗？', okText: '确认重置', cancelText: '取消', danger: true }).then(function (ok) {
-          if (ok) { S = DEFAULT_STATE(); save(); location.replace(ROOT || './'); }
+          if (ok) { S = DEFAULT_STATE(); save(); try { sessionStorage.removeItem('gq_access_html'); localStorage.removeItem('gq_access_html'); } catch (e) { } location.replace(ROOT || './'); }
         });
       }
     });
@@ -670,6 +670,6 @@
     addSearchHistory: addSearchHistory, clearSearchHistory: clearSearchHistory, syncAudio: syncAudio, toggleMute: toggleMute,
     coreDossiers: function () { return CORE_DOSSIERS.slice(); },
     getFlow: computeFlow, flowHTML: flowHTML,
-    resetState: function () { S = DEFAULT_STATE(); save(); }
+    resetState: function () { S = DEFAULT_STATE(); save(); try { sessionStorage.removeItem('gq_access_html'); localStorage.removeItem('gq_access_html'); } catch (e) { } }
   };
 })();

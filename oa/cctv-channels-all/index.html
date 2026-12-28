@@ -18,12 +18,15 @@
         <tr><th>通道</th><th>名称</th><th>状态</th><th>2014-10-04 凌晨</th></tr>
         <tr><td>CH01</td><td>大堂</td><td>正常</td><td>—</td></tr>
         <tr><td>CH02</td><td>四层东走廊</td><td>正常</td><td>—</td></tr>
-        <tr class="alert"><td><b>CH04</b></td><td><b>四层西走廊尽头（门内视角）</b></td><td>报停用（2014-10-05 起）</td><td><b>仍有增量录像 · 待恢复</b></td></tr>
+        <tr class="alert"><td><b>CH04</b></td><td><b>四层西走廊尽头（门内视角）</b></td><td>报停用（2014-10-05 起）</td><td id="ch04-video"><b>仍有增量录像 · 待恢复</b></td></tr>
       </table>
-      <p class="small" style="margin-top:8px">恢复 CH04 停用通道需要门禁口令。</p>
-      <input class="field" id="ch04-input" placeholder="请输入口令" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="CH04 恢复口令">
-      <button type="button" class="btn" id="ch04-btn">恢复 CH04</button>
-      <div class="msg" id="ch04-msg"></div>
+      <div id="ch04-restore">
+        <p class="small" style="margin-top:8px">恢复 CH04 停用通道需要门禁口令。</p>
+        <input class="field" id="ch04-input" placeholder="请输入口令" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="CH04 恢复口令">
+        <button type="button" class="btn" id="ch04-btn">恢复 CH04</button>
+        <div class="msg" id="ch04-msg"></div>
+      </div>
+      <p class="small hide" id="ch04-done" style="margin-top:8px">CH04 调阅已恢复，可在上方通道行或 <a href="../cctv-ch04/">查看关键帧 →</a></p>
       <p class="small" style="margin-top:12px"><a href="../cctv-channels/">← 返回通道管理</a></p>
     </div></main><div class="oa-status">当前模块：酒店综合办公 PMS · 归档只读模式 ｜ 客户端版本 V4.2.1（2013-11 最后更新） ｜ 技术支持：临雾鸿图（临雾县）数字服务有限公司 ｜ 推荐 IE8 浏览器 · 分辨率 1280×800</div></div>
 

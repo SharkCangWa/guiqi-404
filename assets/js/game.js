@@ -771,7 +771,13 @@
 
   handlers['oa-access'] = oaPage(function () {
     if (S.flags.gotAccess) {
-      var rp = $('#zip-reopen'); if (rp) rp.innerHTML = '已解压过，可直接 <a href="' + G.ROOT + 'oa/access-csv/">打开 access_20141003.csv</a>；也可以重新输入口令。';
+      var rp = $('#zip-reopen'); if (rp) {
+        var cachedA = '';
+        try { cachedA = sessionStorage.getItem('gq_access_html') || localStorage.getItem('gq_access_html') || ''; } catch (e) { }
+        rp.innerHTML = cachedA
+          ? '已解压过，可直接 <a href="' + G.ROOT + 'oa/access-csv/">打开 access_20141003.csv</a>；也可以重新输入口令。'
+          : '已解压过；本机缓存已清理，可点击 <a href="' + G.ROOT + 'oa/access-csv/">打开 access_20141003.csv</a> 后重新输入口令查看，或在此重新解包。';
+      }
     }
     function unlock() {
       var pwd = $('#zip-pwd').value;
@@ -779,7 +785,7 @@
       G.checkPwd(pwd, 'zip').then(function (ok) {
         if (!ok) { G.setMsg('#zip-msg', '解包失败，口令错误。', false); return null; }
         return G.decrypt(window.__ENC.accessHtml, pwd).then(function (html) {
-          try { sessionStorage.setItem('gq_access_html', html); } catch (e) { }
+          try { sessionStorage.setItem('gq_access_html', html); localStorage.setItem('gq_access_html', html); } catch (e) { }
           G.setMsg('#zip-msg', '解压成功：access_20141003.csv（7 条记录 + 运维注释）。正在打开表格…', true);
           if (!S.flags.gotAccess) {
             flag('gotAccess'); G.addEvidence('e2');
@@ -796,9 +802,9 @@
   handlers['oa-access-csv'] = oaPage(function () {
     var box = $('#zip-result'); if (!box) return;
     var cached = '';
-    try { cached = sessionStorage.getItem('gq_access_html') || ''; } catch (e) { }
+    try { cached = sessionStorage.getItem('gq_access_html') || localStorage.getItem('gq_access_html') || ''; } catch (e) { }
     if (cached) { box.innerHTML = cached; return; }
-    box.innerHTML = '<p class="small muted">当前标签页尚未解包（或缓存已过期）。可直接在此输入口令重新解包：</p>' +
+    box.innerHTML = '<p class="small muted">当前设备尚未解包（或缓存已清除）。可直接在此输入口令重新解包：</p>' +
       '<label class="small">压缩包口令：<input class="field" id="zip-pwd2" placeholder="请输入口令" inputmode="numeric" autocomplete="off" maxlength="12"></label> ' +
       '<button type="button" class="btn" id="zip-btn2">解包并查看</button><div class="msg" id="zip-msg2"></div>' +
       '<p class="small" style="margin-top:10px"><a href="' + G.ROOT + 'oa/access/">← 返回门禁导出包</a></p>';
@@ -808,7 +814,7 @@
       G.checkPwd(pwd, 'zip').then(function (ok) {
         if (!ok) { G.setMsg('#zip-msg2', '解包失败，口令错误。', false); return null; }
         return G.decrypt(window.__ENC.accessHtml, pwd).then(function (html) {
-          try { sessionStorage.setItem('gq_access_html', html); } catch (e) { }
+          try { sessionStorage.setItem('gq_access_html', html); localStorage.setItem('gq_access_html', html); } catch (e) { }
           box.innerHTML = '<div class="msg ok">解压成功：access_20141003.csv（7 条记录 + 运维注释）。</div>' + html;
         });
       }).catch(function () { G.setMsg('#zip-msg2', '解包失败，请重试。', false); });
@@ -875,11 +881,19 @@ handlers['oa-cctv'] = oaPage(function () {
     }
   };
 
-  handlers['oa-cctv-channels'] = function () { cctvGuard(); };
+  handlers['oa-cctv-channels'] = function () {
+    if (!cctvGuard()) return;
+    G.show('#ch04-active-row', !!S.flags.ch04Unlocked);
+  };
 
   handlers['oa-cctv-channels-all'] = function () {
     if (!cctvGuard()) return;
-    if (S.flags.ch04Unlocked) { location.replace(G.ROOT + 'oa/cctv-ch04/'); return; }
+    if (S.flags.ch04Unlocked) {
+      G.show('#ch04-restore', false);
+      G.show('#ch04-done', true);
+      var st = $('#ch04-video'); if (st) st.innerHTML = '<b>仍有增量录像 · <a href="' + G.ROOT + 'oa/cctv-ch04/">已恢复调阅 · 查看关键帧 →</a></b>';
+      return;
+    }
     function tryCh04() {
       var v = $('#ch04-input').value;
       G.checkPwd(v, 'ch04').then(function (ok) {
