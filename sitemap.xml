@@ -105,13 +105,19 @@
   </url>
   <url>
     <loc>https://sharkcangwa.github.io/guiqi-404/bbs/</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sharkcangwa.github.io/guiqi-404/bbs/thread-1047/</loc>
     <lastmod>2026-11-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://sharkcangwa.github.io/guiqi-404/bbs/thread-1096/</loc>
+    <lastmod>2026-11-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
