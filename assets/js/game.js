@@ -13,6 +13,7 @@
   function note(t) { G.addNote(t); }
   function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
   function mailReplyUnlocked() { return !!(S.flags.mailQinRead && S.flags.songRead && S.flags.reportRestored); }
+  function handoverUnlocked() { return !!(S.flags.workordersSeen || S.flags.pmsHistorySeen); }
   function reviewReady() {
     if (!S.flags.oaLogin) return false;
     var evAll = G.EVIDENCE.every(function (e) { return G.hasEvidence(e.id); });
@@ -26,10 +27,10 @@
   }
   function reviewTimelineCount() { return (S.flags.reviewT1 ? 1 : 0) + (S.flags.reviewT2 ? 1 : 0) + (S.flags.reviewT3 ? 1 : 0); }
   function firstUnfinishedTimeline() {
-    if (!S.flags.reviewT1) return 'review-timeline.html';
-    if (!S.flags.reviewT2) return 'review-timeline-2.html';
-    if (!S.flags.reviewT3) return 'review-timeline-3.html';
-    return 'review-timeline-result.html';
+    if (!S.flags.reviewT1) return G.ROOT + 'oa/review-timeline/';
+    if (!S.flags.reviewT2) return G.ROOT + 'oa/review-timeline-2/';
+    if (!S.flags.reviewT3) return G.ROOT + 'oa/review-timeline-3/';
+    return G.ROOT + 'oa/review-timeline-result/';
   }
 
   
@@ -55,7 +56,7 @@
         var resume = $('#entry-resume-btn');
         var needBrief = !(S.flags.briefRead || S.flags.workorderUnlocked);
         if (resume) {
-          resume.setAttribute('href', G.ROOT + (needBrief ? 'desk/brief/' : 'desk/index/'));
+          resume.setAttribute('href', G.ROOT + (needBrief ? 'desk/brief/' : 'desk/'));
           resume.textContent = needBrief ? '继续：先看项目简报 →' : (S.ending ? '返回档案员工作台 →' : '继续上次工单 →');
         }
         var rec = $('#entry-record-btn');
@@ -148,6 +149,32 @@
   handlers['desk-workorder'] = function () {
     flag('workorderUnlocked');
   };
+  handlers['desk-workorders'] = function () {
+    if (!S.flags.workordersSeen) {
+      flag('workordersSeen');
+      note('平台往期工单归档：2015–2026 共 12 张夜班清理工单，2015–2024 委托方为郑世昌，2025–2026 委托方为郑雨桐；归档报酬均为 ¥800，派发时刻均为 10 月 4 日 22:40，附言同为三个“不要”。2015 年第一张工单的存根上有郑世昌签字。');
+    }
+    on('#wo-diff-btn', 'click', function () {
+      var picked = $$('.wo-diff-cb').filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.value; }).sort();
+      var right = ['fee', 'reason', 'three', 'time'];
+      var same = picked.length === right.length && picked.every(function (v, i) { return v === right[i]; });
+      if (same) {
+        if (!S.flags.workorderDiffDone) {
+          flag('workorderDiffDone');
+          note('12 张工单模板比对结果：归档报酬、委托事由、派发时刻与三不要附言完全相同；委托方姓名与委托年份不同。');
+        }
+        G.setMsg('#wo-diff-msg', '比对结果已记录。', true);
+      } else {
+        G.setMsg('#wo-diff-msg', '比对结果已记录。可对照工单原文继续核查。', false);
+      }
+    });
+  };
+  handlers['desk-platform-terms'] = function () {
+    if (!S.flags.platformTermsRead) {
+      flag('platformTermsRead');
+      note('众服平台服务协议第四条：历史房号每年 10 月 5 日 00:00 年度结转，结转时仍空置的，系统自动把当前经营者或平台账号持有人登记为长包住客；第六条：公开全部历年工单与历史关联人名单后，可申请销户，停止生成年度核验工单。');
+    }
+  };
   handlers['desk-index'] = function () {
     fillNames();
     var flow = G.getFlow ? G.getFlow() : null;
@@ -168,7 +195,10 @@
       st.innerHTML = html;
     }
     var ml = $('#hub-mail-link');
-    if (ml && mailReplyUnlocked()) ml.textContent = S.flags.mailReplyDone ? '📬 临时邮箱（3 封 · 退信已处理）' : '📬 临时邮箱（3 封 · 有 1 封待处理）';
+    if (ml) {
+      var mailN = handoverUnlocked() ? 4 : 3;
+      if (mailReplyUnlocked()) ml.textContent = S.flags.mailReplyDone ? '📬 临时邮箱（' + mailN + ' 封 · 退信已处理）' : '📬 临时邮箱（' + mailN + ' 封 · 有 1 封待处理）';
+    }
     var hf = $('#hub-flow');
     if (hf && G.flowHTML) hf.innerHTML = G.flowHTML('hub');
     var pg = $('#hub-progress');
@@ -319,6 +349,8 @@
   handlers['arch-2026'] = function () { };
   handlers['archive-index'] = function () { };
   handlers['mail-inbox'] = function () {
+    var ho = $('#mail-handover-item');
+    if (ho) G.show(ho, handoverUnlocked());
     var item = $('#mail-reply-item'); if (!item) return;
     if (!mailReplyUnlocked()) { G.show(item, false); return; }
     G.show(item, true);
@@ -326,9 +358,9 @@
       var sub = $('#mail-reply-subject'), dt = $('#mail-reply-date');
       if (sub) sub.textContent = '已处理：第 12 封退信的回执';
       if (dt) dt.textContent = '已归档';
-      item.setAttribute('href', 'reply-result.html?choice=' + (S.flags.mailReplyChoice || ''));
+      item.setAttribute('href', G.ROOT + 'mail/reply-result/?choice=' + (S.flags.mailReplyChoice || ''));
     } else {
-      item.setAttribute('href', 'reply.html');
+      item.setAttribute('href', G.ROOT + 'mail/reply/');
     }
   };
   handlers['mail-reply'] = function () {
@@ -337,7 +369,7 @@
     G.show(lock, false);
     if (S.flags.mailReplyDone) {
       G.show(main, false); G.show(done, true);
-      var dl = $('#reply-done-link'); if (dl) dl.setAttribute('href', 'reply-result.html?choice=' + (S.flags.mailReplyChoice || ''));
+      var dl = $('#reply-done-link'); if (dl) dl.setAttribute('href', G.ROOT + 'mail/reply-result/?choice=' + (S.flags.mailReplyChoice || ''));
     } else {
       G.show(main, true); G.show(done, false);
     }
@@ -349,7 +381,7 @@
     if (!mailReplyUnlocked()) {
       if (title) title.textContent = '退信处置回执';
       if (meta) meta.textContent = '尚未生成';
-      if (content) content.innerHTML = '<p>这封待处理工单尚未生成。请先读完秦松柏老师的退信、拆开宋遥的家书，并在 OA 调阅《“10·4”事故说明》第 9–11 页。</p><p><a href="inbox.html">← 返回收件箱</a></p>';
+      if (content) content.innerHTML = '<p>这封待处理工单尚未生成。请先读完秦松柏老师的退信、拆开宋遥的家书，并在 OA 调阅《“10·4”事故说明》第 9–11 页。</p><p><a href="' + G.ROOT + 'mail/inbox/">← 返回收件箱</a></p>';
       return;
     }
     if ([1, 2, 3].indexOf(choice) < 0) choice = 0;
@@ -363,23 +395,29 @@
     if (!choice) {
       if (title) title.textContent = '未找到处置记录';
       if (meta) meta.textContent = '';
-      if (content) content.innerHTML = '<p>没有对应的处置选项。请返回 <a href="reply.html">回信页</a> 重新选择。</p>';
+      if (content) content.innerHTML = '<p>没有对应的处置选项。请返回 <a href="' + G.ROOT + 'mail/reply/">回信页</a> 重新选择。</p>';
       return;
     }
     var nm = S.name || '档案员';
     if (title) title.textContent = '众服平台 · 退信处置回执';
     if (choice === 1) {
       if (meta) meta.textContent = '工单状态：已寄出 · 寄件人：' + nm + ' · 2026-10-05 00:40';
-      if (content) content.innerHTML = '<p>回信与公开档案链接已寄往秦松柏老师提供的通讯地址。邮件内容包含：404 号房从 2013 年售卖、2014 年火灾到 2026 年重新归档的完整说明，以及宋遥手绘窗与住宿登记副卡的复印件。</p><p class="small muted">平台只负责投递，不代写回信正文。后续进展将以纸质信件形式另行归档。</p><p><a href="inbox.html">← 返回收件箱</a> · <a href="../endings/found.html">查看归档记录 →</a></p>';
+      if (content) content.innerHTML = '<p>回信与公开档案链接已寄往秦松柏老师提供的通讯地址。邮件内容包含：404 号房从 2013 年售卖、2014 年火灾到 2026 年重新归档的完整说明，以及宋遥手绘窗与住宿登记副卡的复印件。</p><p class="small muted">平台只负责投递，不代写回信正文。后续进展将以纸质信件形式另行归档。</p><p><a href="' + G.ROOT + 'mail/inbox/">← 返回收件箱</a> · <a href="' + G.ROOT + 'endings/found/">查看归档记录 →</a></p>';
     } else if (choice === 2) {
       if (meta) meta.textContent = '工单状态：已寄出（仅材料） · 寄件人：' + nm + ' · 2026-10-05 00:40';
-      if (content) content.innerHTML = '<p>两只复印件已寄往秦松柏老师的通讯地址：一张画着一扇朝南窗的测绘草图，一张写着 404 的住宿登记副卡。随附寄件人署名：' + G.esc(nm) + '。</p><p class="small muted">没有附说明文字。平台记录：收件方已签收。</p><p><a href="inbox.html">← 返回收件箱</a> · <a href="../endings/found.html">查看归档记录 →</a></p>';
+      if (content) content.innerHTML = '<p>两只复印件已寄往秦松柏老师的通讯地址：一张画着一扇朝南窗的测绘草图，一张写着 404 的住宿登记副卡。随附寄件人署名：' + G.esc(nm) + '。</p><p class="small muted">没有附说明文字。平台记录：收件方已签收。</p><p><a href="' + G.ROOT + 'mail/inbox/">← 返回收件箱</a> · <a href="' + G.ROOT + 'endings/found/">查看归档记录 →</a></p>';
     } else {
       if (meta) meta.textContent = '工单状态：不寄出 · 处理人：' + nm + ' · 2026-10-05 00:40';
-      if (content) content.innerHTML = '<p>回信草稿与第 12 封退信一并封存进 LW-2026-0404 卷宗，不对外寄出。</p><p class="small muted">平台记录：工单以“随卷宗封存”结案。</p><p><a href="inbox.html">← 返回收件箱</a> · <a href="../endings/found.html">查看归档记录 →</a></p>';
+      if (content) content.innerHTML = '<p>回信草稿与第 12 封退信一并封存进 LW-2026-0404 卷宗，不对外寄出。</p><p class="small muted">平台记录：工单以“随卷宗封存”结案。</p><p><a href="' + G.ROOT + 'mail/inbox/">← 返回收件箱</a> · <a href="' + G.ROOT + 'endings/found/">查看归档记录 →</a></p>';
     }
   };
   handlers['mail-zheng'] = function () { flag('mailZhengRead'); note('郑雨桐委托的三个“不要”：不要查 403B、不要下载旧记录、不要点“更换登记人”。确认入口在办公后台清理终端。'); };
+  handlers['mail-handover'] = function () {
+    if (!S.flags.handoverRead) {
+      flag('handoverRead');
+      note('郑雨桐交接说明：这份清理工单本身就是一张入住登记表。2015 年起郑家每年 10 月 4 日发一张 ¥800 夜班清理单，让新档案员在 10 月 5 日 00:00 年度结转前把名字写进 404 房态，替郑家顶一年；点击“更换登记人”会成为永久长包住客。');
+    }
+  };
   handlers['mail-qin'] = function () { flag('mailQinRead'); note('秦松柏老师连续 12 年给宋遥的停用邮箱写信；今年退休前最后一封：“你住的那间房，到底叫什么名字？”'); };
   handlers['mail-song'] = function () {
     function open() {
@@ -643,6 +681,7 @@
         if (!S.flags.nameIn404) { flag('nameIn404'); }
         G.show('#pms-404-panel', true);
         var gap = $('#pms-gap'); if (gap) { gap.className = 'pms-room ghost'; gap.innerHTML = '<b>404</b>已入住'; gap.title = '404 · 长包'; }
+        var extra = $('#pms-extra-note'); if (extra) extra.textContent = '系统台账另挂 1 间未登记房型（404，见下方）。';
       }
     }
     on('#pms-checkout', 'click', function () { G.setMsg('#pms-msg', '系统提示：404 房不在可退房列表内。房态由账本自动维护，无法人工退房。', false); });
@@ -665,6 +704,45 @@
       flag('saw403B');
       note('PMS 别名：403B（物理门号 404），住客宋遥，房卡 C404，2014-09-29 入住；打印房号被列宽截断成 403；2014-10-04 22:16 合并入 403，10-05 02:40 隐藏。');
     }
+  });
+
+  handlers['oa-pms-history'] = oaPage(function () {
+    $$('[data-gj-name]').forEach(function (el) { el.textContent = S.name || '你'; });
+    if (!S.flags.pmsHistorySeen) {
+      flag('pmsHistorySeen');
+      note('404 房历史关联人（2015–2025）：何文彬、赵晓岚、孙明远、李慧敏、顾承安、吴佳宁、蒋一鸣、沈秋白、唐雨欣、罗志远、许知微，共 11 位前夜班档案员，每年一位；2026 年第 12 位是当前操作者。2019 顾承安、2025 许知微记录为“已合并”。');
+    }
+  });
+
+  handlers['oa-cleanup-final'] = oaPage(function () {
+    $$('[data-gj-name]').forEach(function (el) { el.textContent = S.name || '你'; });
+  });
+
+  handlers['oa-cleanup-final-result'] = oaPage(function () {
+    var box = $('#cf-result');
+    if (!box) return;
+    var q = {};
+    try { var usp = new URLSearchParams(location.search); ['orders', 'names', 'note'].forEach(function (k) { q[k] = usp.get(k) === '1'; }); } catch (e) { }
+    if (!S.flags.sharePublished) {
+      box.innerHTML = '<h2>复核结果 · 未生成归档记录</h2><p>平台复核：共享档案尚未发布，当前送审未进入归档流程。</p><p class="small"><a class="btn ghost" href="../cleanup/">去清理终端</a> <a class="btn ghost" href="../cleanup-final/">返回送审页</a></p>';
+      return;
+    }
+    if (!(S.flags.workordersSeen && S.flags.pmsHistorySeen && S.flags.handoverRead)) {
+      box.innerHTML = '<h2>复核结果 · 材料未调阅完整</h2><p>平台复核：本次送审材料不完整，未生成归档记录。请先核对往期工单、历史关联人与交接说明。</p><p class="small"><a class="btn ghost" href="../../desk/workorders/">往期 12 张工单</a> <a class="btn ghost" href="../pms-history/">历史关联人</a> <a class="btn ghost" href="../../mail/view-handover/">交接说明</a> <a class="btn ghost" href="../cleanup-final/">返回送审页</a></p>';
+      return;
+    }
+    if (!(q.orders && q.names && q.note)) {
+      box.innerHTML = '<h2>复核结果 · 公开范围不完整</h2><p>平台复核：送审未通过，未生成归档记录。请完整选择 12 张历年工单、11 位前登记人名单与交接说明三项材料。</p><p class="small"><a class="btn ghost" href="../cleanup-final/">返回送审页重新勾选</a></p>';
+      return;
+    }
+    if (!S.flags.allOrdersSubmitted) {
+      flag('allOrdersSubmitted');
+      note('补充送审通过：12 张工单、11 位前登记人名单与郑雨桐交接说明一并公开；平台暂停年度结转，为 404 办理历史房号销户。');
+    }
+    box.innerHTML = '<h2 style="color:#1f5d38">复核通过 · 准予销户</h2>' +
+      '<p>平台已收件：历年工单 12 份、历史关联人 11 人、交接说明 1 份。全部材料已写入《404 号房档案与实测图补全记录》公开卷宗。</p>' +
+      '<p style="font-family:Consolas,monospace;background:#f2f4f7;padding:10px 12px;font-size:13px;border-radius:4px">[平台回执] 年度结转已暂停；404 房号状态：历史房号 · 已销户；年度核验工单模板 H-2015-04 已停用。</p>' +
+      '<p><a class="btn" href="../../endings/checkout/">查看归档记录 · 全部退房 →</a> <a class="btn ghost" href="../../share/record/">回共享档案</a></p>';
   });
 
   handlers['oa-maintenance'] = oaPage(function () { });
@@ -693,7 +771,7 @@
 
   handlers['oa-access'] = oaPage(function () {
     if (S.flags.gotAccess) {
-      var rp = $('#zip-reopen'); if (rp) rp.innerHTML = '已解压过，可直接 <a href="access-csv.html">打开 access_20141003.csv</a>；也可以重新输入口令。';
+      var rp = $('#zip-reopen'); if (rp) rp.innerHTML = '已解压过，可直接 <a href="' + G.ROOT + 'oa/access-csv/">打开 access_20141003.csv</a>；也可以重新输入口令。';
     }
     function unlock() {
       var pwd = $('#zip-pwd').value;
@@ -716,11 +794,29 @@
   });
 
   handlers['oa-access-csv'] = oaPage(function () {
-    var box = $('#zip-result');
+    var box = $('#zip-result'); if (!box) return;
     var cached = '';
     try { cached = sessionStorage.getItem('gq_access_html') || ''; } catch (e) { }
     if (cached) { box.innerHTML = cached; return; }
-    box.innerHTML = '<p class="small muted">解包缓存已失效，请返回 <a href="access.html">门禁导出包</a> 重新输入口令解包。</p>';
+    box.innerHTML = '<p class="small muted">当前标签页尚未解包（或缓存已过期）。可直接在此输入口令重新解包：</p>' +
+      '<label class="small">压缩包口令：<input class="field" id="zip-pwd2" placeholder="请输入口令" inputmode="numeric" autocomplete="off" maxlength="12"></label> ' +
+      '<button type="button" class="btn" id="zip-btn2">解包并查看</button><div class="msg" id="zip-msg2"></div>' +
+      '<p class="small" style="margin-top:10px"><a href="' + G.ROOT + 'oa/access/">← 返回门禁导出包</a></p>';
+    function unlock2() {
+      var pwd = $('#zip-pwd2') ? $('#zip-pwd2').value : '';
+      if (!pwd) { G.setMsg('#zip-msg2', '请输入口令。', false); return; }
+      G.checkPwd(pwd, 'zip').then(function (ok) {
+        if (!ok) { G.setMsg('#zip-msg2', '解包失败，口令错误。', false); return null; }
+        return G.decrypt(window.__ENC.accessHtml, pwd).then(function (html) {
+          try { sessionStorage.setItem('gq_access_html', html); } catch (e) { }
+          box.innerHTML = '<div class="msg ok">解压成功：access_20141003.csv（7 条记录 + 运维注释）。</div>' + html;
+        });
+      }).catch(function () { G.setMsg('#zip-msg2', '解包失败，请重试。', false); });
+    }
+    if (window.__ENC && window.__ENC.accessHtml) {
+      on('#zip-btn2', 'click', unlock2);
+      var inp = $('#zip-pwd2'); if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock2(); });
+    }
   });
 
 handlers['oa-cctv'] = oaPage(function () {
@@ -820,7 +916,7 @@ handlers['oa-pabx'] = oaPage(function () {
     var out = $('#pabx-out'); if (!out) return;
     var v = '';
     try { v = (new URLSearchParams(location.search).get('ext') || '').trim(); } catch (e) { }
-    if (!v) { out.innerHTML = '<p class="small muted">未选择分机号。请返回 <a href="pabx.html">按分机筛选</a>。</p>'; return; }
+    if (!v) { out.innerHTML = '<p class="small muted">未选择分机号。请返回 <a href="' + G.ROOT + 'oa/pabx/">按分机筛选</a>。</p>'; return; }
     var rows;
     if (v === '404') rows = P.filter(function (r) { return r[1] === '404'; });
     else if (v === '0') rows = P.filter(function (r) { return r[1] === '前台' || r[2] === '0'; });
@@ -842,7 +938,7 @@ handlers['oa-pabx'] = oaPage(function () {
       this.disabled = true; this.textContent = '已收录为证据 ④';
       if (!$('#pabx-take-next')) {
         var p = document.createElement('p'); p.id = 'pabx-take-next'; p.className = 'small';
-        p.innerHTML = '→ 去 <a href="tapes.html">前台磁带录音柜</a> 找 03:43:40 所属时段。';
+        p.innerHTML = '→ 去 <a href="' + G.ROOT + 'oa/tapes/">前台磁带录音柜</a> 找 03:43:40 所属时段。';
         $('#pabx-take-box').appendChild(p);
       }
     });
@@ -886,7 +982,7 @@ handlers['oa-pabx'] = oaPage(function () {
       on('#tape-done', 'click', finish);
     }
     if (!t) {
-      player.innerHTML = '<div class="player"><p class="small">未指定磁带。请返回 <a href="tapes.html">卷柜 A</a> 选择一盘磁带。</p></div>';
+      player.innerHTML = '<div class="player"><p class="small">未指定磁带。请返回 <a href="' + G.ROOT + 'oa/tapes/">卷柜 A</a> 选择一盘磁带。</p></div>';
       return;
     }
     if (t !== 'B') {
@@ -912,7 +1008,7 @@ handlers['oa-pabx'] = oaPage(function () {
     } else renderB();
   };
 
-  var CHAT_CONFESS = '— 林国栋已作证：2014-10-04 03:52:40，他听见宋遥在电话里说“是 404”，但没有纠正消防员。 —';
+  var CHAT_CONFESS = '— 林国栋已作证：2014-10-04 03:43:40，他听见宋遥在电话里说“是 404”，但没有纠正消防员。 —';
   var CHAT_LAW_WIN = '……四十四条。“现场工作人员应当立即组织、引导在场人员疏散。”……这一条从我 2008 年进酒店那天起就没变过，不是没人教过我。那晚广播放着“请留在房内”，我一句话都没纠正。你要的那封信，我 2017 年写好了没敢寄——就在 OA 人事草稿箱里。';
   var CHAT_CARDS = [
     {
@@ -1079,7 +1175,7 @@ handlers['oa-pabx'] = oaPage(function () {
       else if (evDone) { evStatus.textContent = '证据配对：已完成（5 / 5 条结论）'; evStatus.className = 'rv-done'; }
       else { evStatus.textContent = '证据配对：未完成'; evStatus.className = 'rv-todo'; }
     }
-    if (evLink) { evLink.setAttribute('href', 'evidence-map.html'); evLink.textContent = evDone ? '查看 / 重新核对证据配对 →' : '开始证据—结论配对 →'; }
+    if (evLink) { evLink.setAttribute('href', G.ROOT + 'oa/evidence-map/'); evLink.textContent = evDone ? '查看 / 重新核对证据配对 →' : '开始证据—结论配对 →'; }
     var wrap = $('#rv-report-wrap'); if (wrap) G.show(wrap, !!(tlDone && evDone));
     var rvLink = $('#rv-report-link'); if (rvLink) rvLink.textContent = '查看《“10·4”事故复盘报告》 →';
     var prog = $('#rv-prog');
@@ -1096,13 +1192,13 @@ handlers['oa-pabx'] = oaPage(function () {
   handlers['oa-review-check'] = oaPage(function () {
     var box = $('#rv-check-body'); if (!box) return;
     if (!reviewReady()) {
-      box.innerHTML = '<div class="msg err">当前没有可核对的复盘记录。</div><p><a class="btn ghost" href="review.html">← 返回复盘台</a></p>';
+      box.innerHTML = '<div class="msg err">当前没有可核对的复盘记录。</div><p><a class="btn ghost" href="' + G.ROOT + 'oa/review/">← 返回复盘台</a></p>';
       return;
     }
     var sp = new URLSearchParams(location.search);
     var part = parseInt(sp.get('part') || '0', 10);
     if (!(part >= 1 && part <= 3)) {
-      box.innerHTML = '<div class="msg err">当前没有可核对的复盘记录。</div><p><a class="btn ghost" href="review.html">← 返回复盘台</a></p>';
+      box.innerHTML = '<div class="msg err">当前没有可核对的复盘记录。</div><p><a class="btn ghost" href="' + G.ROOT + 'oa/review/">← 返回复盘台</a></p>';
       return;
     }
     var vals = [sp.get('s1') || '', sp.get('s2') || '', sp.get('s3') || '', sp.get('s4') || ''];
@@ -1111,7 +1207,7 @@ handlers['oa-pabx'] = oaPage(function () {
     var ok = uniq.length === 4 && vals.every(function (v, i) { return v === correct[i]; });
     if (!ok) {
       box.innerHTML = '<div class="msg err">顺序未通过：这一段的时间点还对不上。请回到本段重新排列后再提交。</div>' +
-        '<p><a class="btn" href="review-timeline' + (part === 1 ? '' : '-' + part) + '.html">← 返回第 ' + part + ' 段重排</a> <a class="btn ghost" href="review.html">返回复盘台</a></p>';
+        '<p><a class="btn" href="' + G.ROOT + 'oa/review-timeline' + (part === 1 ? '' : '-' + part) + '/">← 返回第 ' + part + ' 段重排</a> <a class="btn ghost" href="' + G.ROOT + 'oa/review/">返回复盘台</a></p>';
       return;
     }
     var fresh = !S.flags['reviewT' + part];
@@ -1122,7 +1218,7 @@ handlers['oa-pabx'] = oaPage(function () {
     if (fresh && allDone) note('事故复盘：时间线第 ' + part + ' 段（4 个节点）顺序核对通过；三段全部完成，12 个时间点已重建。');
     box.innerHTML = '<div class="msg ok">✓ 第 ' + part + ' 段顺序通过。当前已完成 ' + tlN + ' / 3 段。</div>' +
       '<p class="small">' + (allDone ? '三段已全部核对通过，可以查看完整时间线并继续证据—结论配对。' : '其余段落可继续按顺序核对；提交结果只返回是否通过。') + '</p>' +
-      '<p><a class="btn" href="' + firstUnfinishedTimeline() + '">' + (allDone ? '查看完整时间线（12 节点） →' : '继续下一段 →') + '</a> <a class="btn ghost" href="review.html">返回复盘台</a></p>';
+      '<p><a class="btn" href="' + firstUnfinishedTimeline() + '">' + (allDone ? '查看完整时间线（12 节点） →' : '继续下一段 →') + '</a> <a class="btn ghost" href="' + G.ROOT + 'oa/review/">返回复盘台</a></p>';
   });
 
   handlers['oa-review-timeline-result'] = oaPage(function () {
@@ -1139,21 +1235,21 @@ handlers['oa-pabx'] = oaPage(function () {
   handlers['oa-review-evidence-map-result'] = oaPage(function () {
     var box = $('#ev-map-result-body'); if (!box) return;
     if (!reviewReady() || !S.flags.reviewTimelineDone) {
-      box.innerHTML = '<div class="msg err">当前没有可核对的复盘记录。</div><p><a class="btn ghost" href="review.html">← 返回复盘台</a></p>';
+      box.innerHTML = '<div class="msg err">当前没有可核对的复盘记录。</div><p><a class="btn ghost" href="' + G.ROOT + 'oa/review/">← 返回复盘台</a></p>';
       return;
     }
     var sp = new URLSearchParams(location.search);
-    var expected = { c1: '1-2', c2: '5-9', c3: '5-6', c4: '7-8', c5: '3-4' };
+    var expected = { c1: ['1-2'], c2: ['5-9'], c3: ['5-6'], c4: ['6-8', '3-8'], c5: ['3-4'] };
     function pairOk(k) {
       var a = parseInt(sp.get(k + 'a') || '0', 10), b = parseInt(sp.get(k + 'b') || '0', 10);
       if (!(a >= 1 && a <= 9 && b >= 1 && b <= 9 && a !== b)) return false;
-      return (Math.min(a, b) + '-' + Math.max(a, b)) === expected[k];
+      return expected[k].indexOf(Math.min(a, b) + '-' + Math.max(a, b)) >= 0;
     }
     var ok = ['c1', 'c2', 'c3', 'c4', 'c5'].every(pairOk);
     var already = !!S.flags.reviewEvidenceDone;
     if (!ok && !already) {
       box.innerHTML = '<div class="msg err">配对未通过：有结论还没有配齐材料，或所选材料与结论对不上。</div>' +
-        '<p><a class="btn" href="evidence-map.html">← 返回重新配对</a> <a class="btn ghost" href="review.html">返回复盘台</a></p>';
+        '<p><a class="btn" href="' + G.ROOT + 'oa/evidence-map/">← 返回重新配对</a> <a class="btn ghost" href="' + G.ROOT + 'oa/review/">返回复盘台</a></p>';
       return;
     }
     if (!already) {
@@ -1162,7 +1258,7 @@ handlers['oa-pabx'] = oaPage(function () {
     }
     box.innerHTML = '<div class="msg ok">✓ 五条结论与材料配对全部通过：5 / 5。</div>' +
       '<p class="small">《“10·4”事故复盘报告》已生成，并附入归档记录与共享档案发布页。</p>' +
-      '<p><a class="btn" href="review-report.html">查看《“10·4”事故复盘报告》 →</a> <a class="btn ghost" href="review.html">返回复盘台</a></p>';
+      '<p><a class="btn" href="' + G.ROOT + 'oa/review-report/">查看《“10·4”事故复盘报告》 →</a> <a class="btn ghost" href="' + G.ROOT + 'oa/review/">返回复盘台</a></p>';
   });
 
   handlers['oa-review-report'] = oaPage(function () {
@@ -1183,7 +1279,7 @@ handlers['oa-pabx'] = oaPage(function () {
 
 handlers['oa-records'] = oaPage(function () {
     var reopen = $('#rp-reopen');
-    if (S.flags.reportRestored && reopen) reopen.innerHTML = '已调阅过，可直接 <a href="records-annex.html">打开第 9–11 页电子底稿</a>；也可以重新输入口令。';
+    if (S.flags.reportRestored && reopen) reopen.innerHTML = '已调阅过，可直接 <a href="' + G.ROOT + 'oa/records-annex/">打开第 9–11 页电子底稿</a>；也可以重新输入口令。';
     function unlock() {
       var pwd = $('#rp-pwd').value;
       if (!pwd) { G.setMsg('#rp-msg', '请输入口令。', false); return; }
@@ -1207,7 +1303,29 @@ handlers['oa-records'] = oaPage(function () {
     var box = $('#rp-pages'); if (!box) return;
     var cached = '';
     try { cached = sessionStorage.getItem('gq_rp_html') || ''; } catch (e) { }
-    if (!cached) { box.innerHTML = '<p class="small muted">底稿缓存已失效，请返回 <a href="records.html">事故说明归档</a> 重新输入覆盖口令调阅。</p>'; return; }
+    if (!cached) {
+      box.innerHTML = '<p class="small muted">当前标签页尚未调阅（或缓存已过期）。可直接在此输入覆盖口令重新调阅第 9–11 页：</p>' +
+        '<label class="small">覆盖口令：<input class="field" id="rp-pwd2" placeholder="请输入覆盖口令" autocomplete="off" maxlength="24"></label> ' +
+        '<button type="button" class="btn" id="rp-btn2">调阅缺页</button><div class="msg" id="rp-msg2"></div>' +
+        '<p class="small" style="margin-top:10px"><a href="' + G.ROOT + 'oa/records/">← 返回事故说明归档</a></p>';
+      function unlock2() {
+        var pwd = $('#rp-pwd2') ? $('#rp-pwd2').value : '';
+        if (!pwd) { G.setMsg('#rp-msg2', '请输入口令。', false); return; }
+        G.checkPwd(pwd, 'override').then(function (ok) {
+          if (!ok) { G.setMsg('#rp-msg2', '口令错误。', false); return null; }
+          return G.decrypt(window.__ENC.rp, G.normalizeOverride(pwd)).then(function (html) {
+            try { sessionStorage.setItem('gq_rp_html', html); } catch (e) { }
+            box.innerHTML = html;
+            var gn2 = $('#rp-ghost-name'); if (gn2) gn2.textContent = S.name || '档案员';
+          });
+        }).catch(function () { G.setMsg('#rp-msg2', '无法打开文件，请重试。', false); });
+      }
+      if (window.__ENC && window.__ENC.rp) {
+        on('#rp-btn2', 'click', unlock2);
+        var inp2 = $('#rp-pwd2'); if (inp2) inp2.addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock2(); });
+      }
+      return;
+    }
     box.innerHTML = cached;
     var gn = $('#rp-ghost-name'); if (gn) gn.textContent = S.name || '档案员';
   });
@@ -1506,6 +1624,7 @@ handlers['oa-records'] = oaPage(function () {
     var nx = cleanupNext();
     if (nx !== 'cleanup-step5') { cleanupGo(nx); return; }
     var cu = cleanupConsole(); cleanupReq();
+    if (S.flags.sharePublished) G.show('#st5-orders-link', true);
     on('#st5-btn', 'click', function () {
       if (!(S.flags.cleanupStopped && S.flags.evidenceLocked && S.flags.doorPlaced && S.flags.routeDrawn)) return;
       flag('sharePublished');
@@ -1531,6 +1650,7 @@ handlers['oa-records'] = oaPage(function () {
     G.show('#sh-locked', false); G.show('#sh-live', true);
     var rvDone = !!(S.flags.reviewTimelineDone && S.flags.reviewEvidenceDone);
     $$('.sh-review-row').forEach(function (tr) { G.show(tr, rvDone); });
+    $$('.sh-orders-row').forEach(function (tr) { G.show(tr, !!S.flags.allOrdersSubmitted); });
     var el = $('#sh-online'), n = 1, target = 2847;
     var t = setInterval(function () {
       n = Math.min(target, n + Math.max(1, Math.round(n * 0.4)) + Math.floor(Math.random() * 60));
@@ -1545,7 +1665,7 @@ handlers['oa-records'] = oaPage(function () {
 
   handlers['ending-found'] = function () {
     if (!S.flags.sharePublished) { G.show('#end-main', false); G.show('#end-lock', true); return; }
-    S.ending = 'found'; flag('endingFound'); G.save();
+    if (!S.flags.checkoutDone) { S.ending = 'found'; flag('endingFound'); G.save(); }
     fillNames();
     if (S.flags.chenThreadDone && $('#end-chen-echo')) {
       $('#end-chen-echo').innerHTML = '<p class="q" style="font-size:13px;color:#c9b48c;border-left:2px solid #b08d57;padding-left:10px">（归档附录里还多了一页手写证词：2026 年 11 月 21 日，一位署名「后厨 0903」的老厨师更正——那晚 03:47:10 打进 119 的电话是他打的，他当时喊的是「四楼西头有人」。）</p>';
@@ -1563,6 +1683,14 @@ handlers['oa-records'] = oaPage(function () {
     }
     G.show('#end-recheck-echo', !!S.flags.recheckRead);
     G.show('#end-review-appendix', !!(S.flags.reviewTimelineDone && S.flags.reviewEvidenceDone));
+    G.show('#end-checkout-echo', !!S.flags.allOrdersSubmitted);
+    G.show('#end-next-year', !S.flags.allOrdersSubmitted);
+    G.show('#end-to-final', !S.flags.allOrdersSubmitted);
+  };
+  handlers['ending-checkout'] = function () {
+    if (!S.flags.allOrdersSubmitted) { G.show('#end-main', false); G.show('#end-lock', true); return; }
+    S.ending = 'checkout'; flag('checkoutDone'); G.save();
+    fillNames();
   };
   handlers['ending-notfound'] = function () {
     S.ending = 'notfound'; G.save();

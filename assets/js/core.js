@@ -347,7 +347,9 @@
     var hotelSeen = sv('hotel-index', 'hotel-rooms', 'hotel-reviews', 'hotel-history', 'hotel-notice', 'hotel-room404', 'hotel-drafts', 'hotel-team2013') || !!f.saw404Page || !!f.sawDraft;
     var outerSeen = sv('bbs-index', 'bbs-t1042', 'bbs-t1088', 'bbs-t1047', 'bbs-life', 'blog-index', 'blog-p1', 'blog-p2', 'blog-p3', 'blog-drafts', 'blog-sketch', 'blog-private', 'blog-about', 'arch-2013', 'arch-20141004', 'arch-20141005', 'archive-index', 'search-index') || !!f.privRead || !!f.chenThreadDone || !!f.law44Done;
     var loginClue = sv('hotel-history', 'hotel-notice', 'hotel-team2013', 'bbs-t1088', 'blog-drafts', 'oa-login');
-    var endingName = S.ending === 'found' ? '这次有人开门' : (S.ending === 'notfound' ? '确认无异常' : '换房入住');
+    var endingName = S.ending === 'found' ? '这次有人开门'
+      : (S.ending === 'notfound' ? '确认无异常'
+        : (S.ending === 'checkout' ? '全部退房' : '换房入住'));
     var finished = !!(S.ending && f.sharePublished);
 
     var idx = 0;
@@ -439,7 +441,7 @@
           { label: '让 404 门牌归位', done: !!f.doorPlaced },
           { label: '在疏散图上画好逃生路线', done: !!f.routeDrawn },
           { label: '公开发布共享档案', done: !!f.sharePublished },
-          { label: '完成一次归档处理', done: !!(S.ending || f.endingFound || f.endingCheckin) }
+          { label: '完成一次归档处理', done: !!(S.ending || f.endingFound || f.endingCheckin || f.checkoutDone) }
         ],
         advice: finished ? '本次归档已形成记录《' + endingName + '》。可以回到工作台继续复核材料，或重置本机记录后重新处理。'
           : (f.sharePublished ? '共享档案已经发布，打开共享档案页查看最终归档记录。'
@@ -469,7 +471,10 @@
       { label: '事故复盘 · 证据—结论配对（可选）', done: !!f.reviewEvidenceDone },
       { label: '秦松柏老师回信（可选）', done: !!f.mailReplyDone },
       { label: '2015 年消防复查验收表（可选）', done: !!f.recheckRead },
-      { label: '403 房客回忆帖（可选）', done: !!f.bbsT1096Read }
+      { label: '403 房客回忆帖（可选）', done: !!f.bbsT1096Read },
+      { label: '往期 12 张工单模板比对（可选）', done: !!f.workorderDiffDone },
+      { label: '历次工单与历史关联人送审（可选）', done: !!f.allOrdersSubmitted },
+      { label: '归档记录《全部退房》（可选）', done: !!f.checkoutDone }
     ];
     var coreRead = 0;
     for (var c = 0; c < CORE_DOSSIERS.length; c++) {
