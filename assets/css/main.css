@@ -163,6 +163,10 @@ table.data th { background: #f3f1ea; }
 .arch-head a { color: #b9d8d2; font-size: 13px; }
 .arch-main { padding: 22px 0 80px; }
 .arch-box { background: #fff; border: 1px solid #cfdedb; border-radius: 4px; padding: 18px 20px; margin: 14px 0; }
+.diff-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+.diff-checks label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #2c3a47; cursor: pointer; padding: 5px 8px; border: 1px solid #e1e7ef; border-radius: 4px; background: #f8fafc; }
+.diff-checks input { margin: 0; }
+@media (max-width: 560px) { .diff-checks { grid-template-columns: 1fr; } }
 .arch-url { font-family: Consolas, monospace; font-size: 13px; background: #263b3a; color: #a8e0c8; padding: 8px 12px; border-radius: 3px; word-break: break-all; }
 .arch-caps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 @media (max-width: 640px) { .arch-caps { grid-template-columns: 1fr; } }
@@ -314,6 +318,15 @@ table.data th { background: #f3f1ea; }
 .subs p.sy { color: #ffdba3; }
 .subs p .who { font-family: Consolas, monospace; font-size: 11px; margin-right: 6px; opacity: .75; }
 .report-paper { background: #fffef9; border: 1px solid #d9d2c0; padding: 26px 30px; font-family: "SimSun", serif; font-size: 15px; line-height: 1.95; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.scan-figure { margin: 0 0 16px; padding: 10px; background: #ece8dc; border: 1px solid #d4ccba; }
+.scan-figure img { width: 100%; height: auto; display: block; box-shadow: 0 3px 12px rgba(0,0,0,.14); }
+.scan-figure figcaption { margin-top: 8px; font-size: 12px; color: #7a7468; text-align: center; line-height: 1.6; }
+.scan-label { font-size: 12px; color: #666; margin: 4px 0 8px; letter-spacing: .5px; }
+.scan-transcript { margin: 14px 0 16px; }
+.scan-transcript summary { cursor: pointer; font-size: 13px; color: #1a55a6; outline: none; }
+.scan-transcript[open] summary { margin-bottom: 10px; }
+.scan-transcript pre { margin: 0; }
+@media (max-width: 520px) { .scan-figure { padding: 5px; } .scan-figure figcaption { font-size: 11px; } }
 .report-paper h3 { text-align: center; font-size: 19px; margin: 0 0 4px; }
 .report-paper .rp-meta { text-align: center; font-size: 12px; color: #888; margin-bottom: 16px; }
 .report-paper .pagebreak { border-top: 1px dashed #bbb; margin: 18px 0; text-align: center; color: #aaa; font-size: 12px; }
@@ -465,6 +478,15 @@ table.data th { background: #f3f1ea; }
 .hub-site:hover { border-color: #1c3f73; background: #eef4fd; }
 .hub-site b { font-size: 15px; }
 .hub-site span { font-size: 12px; color: #5a6575; line-height: 1.6; }
+.hub-todo-slot { min-height: 10px; }
+.hub-todo { background: #f7f9fc; border: 1px solid #d8e1ed; border-left: 4px solid #1c3f73; border-radius: 4px; padding: 13px 15px; }
+.hub-todo-k { font-size: 11px; color: #7a8799; letter-spacing: 1px; }
+.hub-todo-title { font-size: 17px; font-weight: 700; color: #1d2b3a; margin: 4px 0 5px; line-height: 1.45; }
+.hub-todo-advice { font-size: 13px; color: #4d5b70; line-height: 1.75; margin: 0; }
+.hub-todo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.hub-todo-actions .gj-flow-btn { font-size: 12px; padding: 6px 11px; }
+.hub-fold summary { cursor: pointer; font-size: 13px; color: #1a55a6; outline: none; }
+.hub-fold[open] summary { margin-bottom: 4px; }
 .ext-card { border-top: 1px dashed #d7dce5; padding: 12px 0; }
 .ext-card h4 { margin: 5px 0; font-size: 15px; }
 .ext-card h4 a { color: #1c3f73; text-decoration: none; }

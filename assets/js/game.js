@@ -46,8 +46,9 @@
         var flow = G.getFlow ? G.getFlow() : null;
         var prog = $('#entry-return-prog');
         if (prog && flow) {
-          var line = '当前：第 ' + (flow.idx + 1) + ' / ' + flow.total + ' 阶段 · ' + flow.stage.title + '；已阅核心档案 ' + flow.coreRead + ' / ' + flow.coreTotal + '；证据 ' + flow.evidenceCount + ' / 6；复盘 ' + flow.reviewDone + ' / ' + flow.reviewTotal;
+          var line = '当前进度：' + flow.stage.short + '；已归档证据 ' + flow.evidenceCount + ' 件';
           if (S.ending) line += '；已形成归档记录《' + flow.endingName + '》';
+          else if (flow.finished) line += '；归档已完成';
           prog.textContent = line;
         }
         var title = $('#entry-return-title'); if (title) title.textContent = '本机已有归档记录 · 档案员「' + S.name + '」';
@@ -149,40 +150,49 @@
   };
   handlers['desk-index'] = function () {
     fillNames();
-    var st = $('#hub-status');
     var flow = G.getFlow ? G.getFlow() : null;
-    var badges = [
-      ['当前阶段：' + (flow ? flow.stage.short : '—'), !!flow],
-      ['核心档案已阅：' + (flow ? flow.coreRead + ' / ' + flow.coreTotal : '—'), !!(flow && flow.coreRead >= flow.coreTotal)],
-      ['核心证据：' + S.evidence.length + ' / 6', S.evidence.length >= 6],
-      ['质询进度：' + [S.flags.chat1, S.flags.chat2, S.flags.chat3].filter(Boolean).length + ' / 3', !!(S.flags.chat1 && S.flags.chat2 && S.flags.chat3)],
-      ['事故复盘：' + (flow ? flow.reviewDone + ' / ' + flow.reviewTotal : '—'), !!(S.flags.reviewTimelineDone && S.flags.reviewEvidenceDone)],
-      ['法条质询（补充核查）：' + (S.flags.law44Done ? '已完成' : '未完成'), !!S.flags.law44Done],
-      ['老陈更正帖（补充核查）：' + (S.flags.chenThreadDone ? '已查看' : '未查看'), !!S.flags.chenThreadDone],
-      ['秦老师回信（补充核查）：' + (S.flags.mailReplyDone ? '已处理' : '未处理'), !!S.flags.mailReplyDone]
-    ];
-    if (st) st.innerHTML = badges.map(function (b) {
-      return '<span style="font-size:12px;padding:4px 10px;border-radius:14px;background:' + (b[1] ? '#e6f4ea;color:#1e6b3a' : '#eef1f6;color:#4d5b70') + '">' + G.esc(b[0]) + '</span>';
-    }).join('');
+    var st = $('#hub-status');
+    if (st && flow) {
+      var html = '<div class="hub-todo">' +
+        '<div class="hub-todo-k">' + (flow.finished ? '当前工单 · 已归档' : '当前待办') + '</div>' +
+        '<div class="hub-todo-title">' + G.esc(flow.stage.title) + '</div>' +
+        '<p class="hub-todo-advice">' + G.esc(flow.advice) + '</p>';
+      if (flow.next && flow.next.length) {
+        html += '<div class="hub-todo-actions">';
+        flow.next.forEach(function (n) {
+          html += '<a class="gj-flow-btn' + (n.primary ? ' primary' : '') + '" href="' + G.ROOT + n.href + '">' + G.esc(n.label) + ' →</a>';
+        });
+        html += '</div>';
+      }
+      html += '</div>';
+      st.innerHTML = html;
+    }
     var ml = $('#hub-mail-link');
     if (ml && mailReplyUnlocked()) ml.textContent = S.flags.mailReplyDone ? '📬 临时邮箱（3 封 · 退信已处理）' : '📬 临时邮箱（3 封 · 有 1 封待处理）';
     var hf = $('#hub-flow');
     if (hf && G.flowHTML) hf.innerHTML = G.flowHTML('hub');
     var pg = $('#hub-progress');
     if (pg) {
-      var flow = G.getFlow ? G.getFlow() : null;
-      var html = '<div class="small" style="margin-bottom:8px"><b>6 件核心证据</b>（用于最后的只读归档与旧聊天核对，顺序自由）：</div>';
-      G.EVIDENCE.forEach(function (e) {
-        var has = G.hasEvidence(e.id);
-        html += '<div style="font-size:12px;padding:5px 0;border-bottom:1px dashed #e6ebf2;color:' + (has ? '#1e6b3a' : '#8a94a3') + '">' + (has ? '✅ ' : '⬜ ') + G.esc(e.name) + '</div>';
-      });
-      if (flow && flow.showBranches) {
-        html += '<div class="small" style="margin:12px 0 4px"><b>补充核查</b>（可选，不影响主流程）</div>';
-        flow.branches.forEach(function (b) {
-          html += '<div style="font-size:12px;padding:4px 0;color:' + (b.done ? '#1e6b3a' : '#6b7788') + '">' + (b.done ? '✅ ' : '○ ') + G.esc(b.label) + '</div>';
+      var got = G.EVIDENCE.filter(function (e) { return G.hasEvidence(e.id); });
+      var phtml = '';
+      if (got.length) {
+        phtml = '<div class="small" style="margin-bottom:8px"><b>已归档原始件 ' + got.length + ' 件</b>（用于最后的只读归档与旧聊天核对）：</div>';
+        got.forEach(function (e) {
+          phtml += '<div style="font-size:12px;padding:5px 0;border-bottom:1px dashed #e6ebf2;color:#1e6b3a">✅ ' + G.esc(e.name) + '</div>';
         });
+      } else {
+        phtml = '<div class="small muted">尚未归档原始件。</div>';
       }
-      pg.innerHTML = html;
+      if (flow) {
+        var doneBranches = flow.branches.filter(function (b) { return b.done; });
+        if (doneBranches.length) {
+          phtml += '<div class="small" style="margin:12px 0 4px"><b>补充核查记录</b></div>';
+          doneBranches.forEach(function (b) {
+            phtml += '<div style="font-size:12px;padding:4px 0;color:#1e6b3a">✅ ' + G.esc(b.label) + '</div>';
+          });
+        }
+      }
+      pg.innerHTML = phtml;
     }
     var tb = $('#hub-tut-box');
     if (tb) {
@@ -190,8 +200,7 @@
       else if (S.flags.tutorialSkipped) tb.innerHTML = '<p class="small muted" style="margin:0">已跳过测试直接开始正式工单。想练手随时可去补做。</p>';
       else tb.innerHTML = '<p class="small muted" style="margin:0">尚未完成测试（可跳过，不影响正式工单）。</p>';
     }
-  };
-  handlers['prac-notice'] = function () {
+  };  handlers['prac-notice'] = function () {
     var first = !S.flags.tutLink;
     flag('tutLink');
     if (first) G.toast('✓ 测试第 1 步已完成：点链接进入旧公告页。接着看本页源码（Ctrl+U）！');
@@ -282,7 +291,31 @@
   };
   handlers['arch-2013'] = function () { note('2013 快照：官网写“四十间山景客房，间间有窗”；404 无窗静音大床房 ¥168，四层共 10 间。'); };
   handlers['arch-20141004'] = function () { note('2014-10-04 06:10 草稿（当天 06:29 被撤下）：死者宋遥，四层住客，房号 404，房卡 C404，9 月 29 日入住。'); };
-  handlers['arch-20141005'] = function () { note('2014-10-05 正式公告改口：称只有 39 间、从来没有 404 房，把火情说成“一层配电箱轻微冒烟”。'); };
+  handlers['arch-20141005'] = function () {
+    note('2014-10-05 正式公告改口：称只有 39 间、从来没有 404 房，把火情说成“一层配电箱轻微冒烟”。');
+    var btn = $('#snap-diff-btn'), msg = $('#snap-diff-msg');
+    if (!btn) return;
+    if (S.flags.snapDiffDone && msg) {
+      G.setMsg(msg, '此前已记录过一次核对结果。', true);
+    }
+    on(btn, 'click', function () {
+      var selected = [];
+      var boxes = document.querySelectorAll('.snap-diff-cb');
+      for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) selected.push(boxes[i].value);
+      var need = ['place', 'death', 'room404'];
+      var ok = selected.length === need.length;
+      if (ok) for (var j = 0; j < need.length; j++) if (selected.indexOf(need[j]) < 0) ok = false;
+      if (ok) {
+        if (!S.flags.snapDiffDone) {
+          flag('snapDiffDone');
+          note('快照比对：2014-10-04 草稿与 2014-10-05 公告在起火位置、人员伤亡、404 房是否存在三处字段不一致（补充核对）。');
+        }
+        G.setMsg(msg, '核对结果已记录。', true);
+      } else {
+        G.setMsg(msg, '核对结果已记录。请回到两期快照原文继续比对。', false);
+      }
+    });
+  };
   handlers['arch-2026'] = function () { };
   handlers['archive-index'] = function () { };
   handlers['mail-inbox'] = function () {

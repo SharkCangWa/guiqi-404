@@ -30,22 +30,21 @@
         <a class="btn ghost" href="brief/">重看简报</a>
       </div>
     </div>
-    <div id="hub-status" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px"></div>
-    <div id="hub-flow" style="margin-top:14px"></div>
+    <div id="hub-status" class="hub-todo-slot" style="margin-top:14px"></div>
   </section>
 
   <div class="entry-grid" style="margin-top:0">
     <div>
       <section class="card" style="margin-bottom:16px">
         <h2 style="margin-top:0">一、内部归档站点（站内镜像 · 自由跳转）</h2>
-        <p class="small muted">推荐先用「官网 / 临雾搜 / 论坛」摸情况，再进「办公系统 OA」拿原始证据。没有固定顺序。</p>
+        <p class="small muted">归档包内的镜像站点均可通过链接或站内检索进入；核查顺序由档案员自行安排。</p>
         <div class="hub-site-grid">
-          <a class="hub-site" href="../hotel/"><b>归栖旅馆官网（旧版）</b><span>现行 39 间客房，但房型页源码里似乎多了点什么。看「品牌沿革」和附件表格。</span></a>
-          <a class="hub-site" href="../oa/login/"><b>旅馆办公协同系统 OA</b><span>内网镜像。6 件核心证据都在里面。</span></a>
-          <a class="hub-site" href="../bbs/"><b>临雾生活网（论坛镜像）</b><span>网友吵了十年的旧帖，还有 2026 年刚冒出来的一则“更正”帖。</span></a>
-          <a class="hub-site" href="../blog/"><b>宋遥 · 测绘笔记</b><span>2014 年入住 404 的测绘师留下的博客，自称“画图先画门，再画墙”。</span></a>
-          <a class="hub-site" href="../archive/"><b>临雾网页时光机</b><span>旅馆官网在 2013、2014 年 10 月 4 日与 5 日被抓下来的历史快照。</span></a>
-          <a class="hub-site" href="../search/"><b>临雾搜</b><span>本地老网页镜像搜索，分「网页 / 新闻」两栏，也收录了一些与旅馆无关的本地生活旧闻。</span></a>
+          <a class="hub-site" href="../hotel/"><b>归栖旅馆官网（旧版）</b><span>旧官网镜像：品牌沿革、客房房型、住客点评与旧附件。</span></a>
+          <a class="hub-site" href="../oa/login/"><b>旅馆办公协同系统 OA</b><span>内网镜像：归档资料、交接班日志、巡检与监控记录。</span></a>
+          <a class="hub-site" href="../bbs/"><b>临雾生活网（论坛镜像）</b><span>本地生活论坛旧帖镜像。</span></a>
+          <a class="hub-site" href="../blog/"><b>宋遥 · 测绘笔记</b><span>2014 年住客宋遥的个人博客备份。</span></a>
+          <a class="hub-site" href="../archive/"><b>临雾网页时光机</b><span>旅馆官网 2013–2026 年历史快照存档。</span></a>
+          <a class="hub-site" href="../search/"><b>临雾搜</b><span>本地老网页镜像搜索，含网页与新闻两栏。</span></a>
         </div>
       </section>
 
@@ -80,8 +79,13 @@
 
     <aside>
       <section class="card" style="margin-bottom:16px">
-        <h2 style="margin-top:0">工单进度总览</h2>
-        <div id="hub-progress"></div>
+        <h2 style="margin-top:0">交付检查表</h2>
+        <p class="small muted" style="margin-top:0">平台按工单流转自动记录；需要时再展开查看。</p>
+        <details class="hub-fold">
+          <summary>展开工单流转记录与交付检查表</summary>
+          <div id="hub-flow" style="margin-top:12px"></div>
+          <div id="hub-progress" style="margin-top:12px"></div>
+        </details>
       </section>
       <section class="card" style="margin-bottom:16px">
         <h2 style="margin-top:0">新手测试单</h2>
@@ -89,11 +93,11 @@
         <a class="btn ghost" href="tutorial/" style="margin-top:8px">查看 / 补做新手测试单</a>
       </section>
       <section class="card">
-        <h2 style="margin-top:0">自由探索小贴士</h2>
+        <h2 style="margin-top:0">平台说明</h2>
         <ul class="steps-list small" style="padding-left:18px">
-          <li>六件原始件互不锁前置，可以从任一模块开始；右侧「工单进度总览」会显示当前阶段与下一步建议。</li>
-          <li>右下角档案袋「进度」可随时查看完整阶段清单；「线索」页会自动记下读到的关键发现。</li>
-          <li>论坛、博客、时光机、临雾搜都是可选入口；读到的线索会自动收进档案袋，无关的旧闻可以先放下。</li>
+          <li>归档包内站点可自由查阅，不限定核查顺序；读到的线索会自动记入右下角档案袋。</li>
+          <li>部分镜像页面存在失效链接或与本次委托无关的旧闻，可按需跳过。</li>
+          <li>进度只保存在当前浏览器；换设备或清理浏览器前，可在档案袋「工具」导出本机记录。</li>
         </ul>
       </section>
     </aside>

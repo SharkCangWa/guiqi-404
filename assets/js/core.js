@@ -395,15 +395,15 @@
           { label: '浏览 OA 工作台或交接班日志', done: sv('oa-index', 'oa-handover') },
           { label: '开始查看「2014-10 归档资料」', done: evN >= 1 }
         ],
-        advice: '你已经进入内网。先看工作台公告与交接班日志，再按自己的节奏打开「2014-10 归档资料」里的各模块，收齐六件原始件。',
+        advice: '你已经进入内网。先看工作台公告与交接班日志，再按自己的节奏打开「2014-10 归档资料」里的各模块，收齐原始件。',
         next: function () {
           return [{ label: '打开 OA 工作台', href: 'oa/', primary: true }, { label: '翻交接班日志', href: 'oa/handover/' }];
         }
       },
       {
-        title: '收齐六件原始件', short: '收齐原始件',
+        title: '收齐原始件', short: '收齐原始件',
         items: EVIDENCE.map(function (e) { return { label: e.name, done: hasEvidence(e.id) }; }),
-        advice: '还有 ' + Math.max(0, 6 - evN) + ' 件原始件没收齐。它们分布在 OA 左侧「2014-10 归档资料」的不同模块中，没有固定顺序。',
+        advice: '继续查看 OA 左侧「2014-10 归档资料」里的各模块，原始件收齐后再进行质询。',
         next: function () {
           return [{ label: '打开 OA 总台', href: 'oa/', primary: true }, { label: '回工作台', href: 'desk/' }];
         }
@@ -435,7 +435,7 @@
         title: finished ? '归档完成 · 记录《' + endingName + '》' : (S.ending ? '最后的归档 · 清理终端（已形成《' + endingName + '》记录）' : '最后的归档 · 清理终端与公开发布'), short: '清理终端与发布',
         items: [
           { label: '中止 CLEANUP_404 自动清理', done: !!f.cleanupStopped },
-          { label: '将 6 件原始件锁定为只读归档', done: !!f.evidenceLocked },
+          { label: '将已收齐的原始件锁定为只读归档', done: !!f.evidenceLocked },
           { label: '让 404 门牌归位', done: !!f.doorPlaced },
           { label: '在疏散图上画好逃生路线', done: !!f.routeDrawn },
           { label: '公开发布共享档案', done: !!f.sharePublished },
@@ -444,7 +444,7 @@
         advice: finished ? '本次归档已形成记录《' + endingName + '》。可以回到工作台继续复核材料，或重置本机记录后重新处理。'
           : (f.sharePublished ? '共享档案已经发布，打开共享档案页查看最终归档记录。'
             : (S.ending ? '本次已形成记录《' + endingName + '》。如需继续完成归档，回到「清理终端」完成四步并公开发布共享档案。'
-              : '最后的归档步骤在「清理终端 CLEANUP_404」：中止自动清理、锁定 6 件原始件、让 404 门牌归位、在疏散图上画好逃生路线，最后公开发布共享档案；也可以回「房态管理」看看新变化。')),
+              : '最后的归档步骤在「清理终端 CLEANUP_404」：中止自动清理、锁定原始件、让 404 门牌归位、在疏散图上画好逃生路线，最后公开发布共享档案；也可以回「房态管理」看看新变化。')),
         next: function () {
           if (finished) {
             var arr = [];
@@ -490,10 +490,12 @@
   function flowHTML(mode) {
     var flow = computeFlow(), wide = mode === 'hub';
     var h = '<div class="gj-flow' + (wide ? ' gj-flow-wide' : '') + '">';
+    var meta = '当前阶段：' + esc(flow.stage.short) + ' · 已归档证据 ' + flow.evidenceCount + ' 件';
+    if (flow.finished) meta = '已完成 · 核心档案 ' + flow.coreRead + ' / ' + flow.coreTotal + ' · 证据 ' + flow.evidenceCount + ' / 6 · 复盘 ' + flow.reviewDone + ' / ' + flow.reviewTotal;
     h += '<div class="gj-flow-head"><div class="gj-flow-kicker">' + (flow.finished ? '归档完成' : '当前阶段') + '</div>' +
       '<div class="gj-flow-title">' + esc(flow.stage.title) + '</div>' +
       '<div class="gj-flow-bar"><span style="width:' + flow.pct + '%"></span></div>' +
-      '<div class="gj-flow-meta">第 ' + (flow.idx + 1) + ' / ' + flow.total + ' 阶段 · 已阅核心档案 ' + flow.coreRead + ' / ' + flow.coreTotal + ' · 证据 ' + flow.evidenceCount + ' / 6 · 复盘 ' + flow.reviewDone + ' / ' + flow.reviewTotal + '</div></div>';
+      '<div class="gj-flow-meta">' + meta + '</div></div>';
     if (flow.next && flow.next.length) {
       h += '<div class="gj-flow-next"><div class="gj-flow-label">下一步方向</div><div class="gj-flow-advice">' + esc(flow.advice) + '</div><div class="gj-flow-actions">';
       for (var i = 0; i < flow.next.length; i++) {
@@ -502,21 +504,30 @@
       }
       h += '</div></div>';
     }
-    h += '<div class="gj-flow-label">本阶段清单 <span>' + flow.doneCount + ' / ' + flow.items.length + '</span></div><div class="gj-flow-list">';
-    for (var j = 0; j < flow.items.length; j++) {
-      var it = flow.items[j];
-      h += '<div class="gj-flow-item' + (it.done ? ' done' : '') + '"><span class="mk">' + (it.done ? '✓' : '○') + '</span><span>' + esc(it.label) + '</span></div>';
+    var displayItems = flow.items;
+    if (flow.stage.short === '收齐原始件') {
+      displayItems = [];
+      for (var m = 0; m < flow.items.length; m++) if (flow.items[m].done) displayItems.push(flow.items[m]);
+    }
+    h += '<div class="gj-flow-label">本阶段清单 <span>已完成 ' + flow.doneCount + ' 项</span></div><div class="gj-flow-list">';
+    if (displayItems.length) {
+      for (var j = 0; j < displayItems.length; j++) {
+        var it = displayItems[j];
+        h += '<div class="gj-flow-item' + (it.done ? ' done' : '') + '"><span class="mk">' + (it.done ? '✓' : '○') + '</span><span>' + esc(it.label) + '</span></div>';
+      }
+    } else {
+      h += '<div class="gj-flow-item"><span class="mk">○</span><span>尚未归集到原始件。</span></div>';
     }
     h += '</div>';
     if (flow.showBranches) {
-      h += '<div class="gj-flow-label" style="margin-top:12px">补充核查 <span>可选 · 不影响主流程</span></div><div class="gj-flow-list">';
+      h += '<div class="gj-flow-label" style="margin-top:12px">补充核查 <span>另行记录</span></div><div class="gj-flow-list">';
       for (var b = 0; b < flow.branches.length; b++) {
         var br = flow.branches[b];
         h += '<div class="gj-flow-item' + (br.done ? ' done' : '') + '"><span class="mk">' + (br.done ? '✓' : '○') + '</span><span>' + esc(br.label) + '</span></div>';
       }
       h += '</div>';
     }
-    h += '<div class="gj-flow-label" style="margin-top:12px">全部核查阶段</div><div class="gj-flow-steps">';
+    h += '<div class="gj-flow-label" style="margin-top:12px">工单流转记录</div><div class="gj-flow-steps">';
     for (var k = 0; k < flow.stages.length; k++) {
       var cls = (flow.finished || k < flow.idx) ? ' done' : (k === flow.idx ? ' now' : '');
       h += '<div class="gj-flow-step' + cls + '"><b>' + (k + 1) + '</b><span>' + esc(flow.stages[k].short) + '</span></div>';
@@ -524,11 +535,10 @@
     h += '</div></div>';
     return h;
   }
-
   function refreshHelper() {
     if (!helperBuilt) return;
     var n = document.getElementById('gj-n');
-    n.textContent = S.evidence.length ? S.evidence.length + '/6' : '';
+    n.textContent = S.evidence.length ? String(S.evidence.length) : '';
     document.getElementById('gj-username').textContent = S.name || '未署名';
     var nd = document.getElementById('gj-note-dot');
     if (nd) nd.classList.toggle('hide', !S.unreadNotes);
@@ -536,17 +546,20 @@
     if (flow.idx !== S.flowStage) {
       var firstFlow = S.flowStage < 0;
       S.flowStage = flow.idx; save();
-      if (!firstFlow) toast('归档进度已更新：第 ' + (flow.idx + 1) + ' / ' + flow.total + ' 阶段 · ' + flow.stage.short);
+      if (!firstFlow) toast('归档进度已更新：' + flow.stage.short);
     }
 
     
-    var ev = '';
+    var ev = '', evGot = 0;
     for (var j = 0; j < EVIDENCE.length; j++) {
-      var e = EVIDENCE[j], got = hasEvidence(e.id);
-      ev += '<div class="gj-ev ' + (got ? '' : 'miss') + '">' + (got ? '<span class="ok">已归档</span>' : '<span class="ok" style="color:#aaa">未取得</span>') +
-        '<b>' + esc(e.name) + '</b><small>' + (got ? esc(e.desc) : '还没有拿到这件原始件。') + '</small></div>';
+      var e = EVIDENCE[j];
+      if (!hasEvidence(e.id)) continue;
+      evGot++;
+      ev += '<div class="gj-ev"><span class="ok">已归档</span><b>' + esc(e.name) + '</b><small>' + esc(e.desc) + '</small></div>';
     }
-    ev += '<div class="gj-tiny">证据用于最后的只读归档，也是核对旧聊天时的依据。</div>';
+    if (evGot) ev = '<div class="gj-tiny" style="margin-bottom:6px">已归档 ' + evGot + ' 件原始件。</div>' + ev +
+      '<div class="gj-tiny">证据用于最后的只读归档，也是核对旧聊天时的依据。</div>';
+    else ev = '<div class="gj-tiny">尚未归档原始件。查看相关页面后，原始件会自动收进档案袋。</div>';
     document.getElementById('gj-pane-ev').innerHTML = ev;
 
     
@@ -561,7 +574,7 @@
       '<a class="gj-btn" style="text-decoration:none" href="' + ROOT + 'desk/">档案员工作台</a>' +
       '<a class="gj-btn ghost" style="text-decoration:none" href="' + ROOT + 'desk/workorder/">正式工单</a>' +
       '<a class="gj-btn ghost" style="text-decoration:none" href="' + ROOT + 'desk/tutorial/">新手测试单</a></div>' +
-      '<div class="gj-tiny" style="margin-top:8px">阶段清单只记录核查进度与待办方向，具体内容以原始页面为准；你可以按任意顺序继续核查。</div>';
+      '<div class="gj-tiny" style="margin-top:8px">流转记录只保留核查进度与待办方向，具体内容以原始页面为准；可按任意顺序继续核查。</div>';
     document.getElementById('gj-pane-prog').innerHTML = pr;
     syncAudio();
   }
